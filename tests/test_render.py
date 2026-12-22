@@ -138,7 +138,74 @@ class Renderer(unittest.TestCase):
             invalid.append({"memories": [{**item, **change}]})
         for case in invalid:
             with self.subTest(case=case), self.assertRaises(ValueError):
-                renderer.report_data(self.audit, story=self.fixture("story.json", case))
+                renderer.report_data(
+                    self.audit, story=self.fixture("story.json", case), lang="zh"
+                )
+
+    def test_default_language_and_story_limits(self):
+        for lang, sizes in (("en", (300, 1200, 75, 520)), ("zh", (160, 600, 48, 260))):
+            intro, letter, heading, body = sizes
+            entry = {"date": "2024-01", "title": "x" * heading, "body": "x" * body}
+            story = {
+                "name": "x" * 32,
+                "title": "x" * 40,
+                "intro": "x" * intro,
+                "letter": "x" * letter,
+                "memories": [entry],
+            }
+            path = self.fixture("story.json", story)
+            data = renderer.report_data(self.audit, lang=lang, story=path)
+            self.assertEqual(data["story"], story)
+            for field in (
+                "name",
+                "title",
+                "intro",
+                "letter",
+                "memories.title",
+                "memories.body",
+            ):
+                with self.subTest(lang=lang, field=field):
+                    case = deepcopy(story)
+                    if field.startswith("memories."):
+                        case["memories"][0][field.split(".")[1]] += "x"
+                    else:
+                        case[field] += "x"
+                    with self.assertRaises(ValueError):
+                        renderer.report_data(
+                            self.audit,
+                            lang=lang,
+                            story=self.fixture("story.json", case),
+                        )
+        self.assertEqual(renderer.report_data(self.audit)["lang"], "en")
+        with self.assertRaises(ValueError):
+            renderer.report_data(self.audit, lang="invalid")
+
+    def test_web_demo_requires_explicit_synthetic_input(self):
+        with self.assertRaises(ValueError):
+            renderer.report_data(self.audit, web_demo=True)
+        raw = aggregate()
+        raw["is_demo"] = 1
+        with self.assertRaises(ValueError):
+            renderer.report_data(self.fixture("not-demo.json", raw), web_demo=True)
+        raw["is_demo"] = True
+        path = self.fixture("demo.json", raw)
+        with self.assertRaises(ValueError):
+            renderer.report_data(path, web_demo=True, share=True)
+        self.assertFalse(renderer.report_data(path)["webDemo"])
+        for lang, suffix in (("en", ""), ("zh", "zh.html")):
+            data = renderer.report_data(path, lang=lang, web_demo=True)
+            self.assertTrue(data["webDemo"])
+            markup = renderer.demo_metadata(data["lang"])
+            self.assertIn(
+                f'property="og:url" content="https://pccoding666.github.io/ai-token-wrapped/{suffix}"',
+                markup,
+            )
+            self.assertIn('name="twitter:card" content="summary_large_image"', markup)
+            self.assertIn(
+                'name="twitter:image" content="https://pccoding666.github.io/ai-token-wrapped/social.png"',
+                markup,
+            )
+            self.assertNotIn(data["machine"], markup)
 
     def test_share_drops_personal_fields_before_serialization(self):
         missing = self.root / "do-not-read.json"
@@ -174,7 +241,12 @@ class Renderer(unittest.TestCase):
         shared = renderer.report_data(path, share=True)
         self.assertNotIn("private", json.dumps(shared))
         self.assertNotIn("warnings", shared)
-        self.assertEqual(shared["tools"][1], {"name": "其他工具", "tokens": 5})
+        self.assertEqual(shared["tools"][1], {"name": "Other tools", "tokens": 5})
+        self.assertIn("Unreadable", private["warnings"][0])
+        localized = renderer.report_data(path, lang="zh")
+        self.assertIn("无法解析", localized["warnings"][0])
+        shared_zh = renderer.report_data(path, lang="zh", share=True)
+        self.assertEqual(shared_zh["tools"][1], {"name": "其他工具", "tokens": 5})
 
     def test_credit_estimates_are_separate(self):
         assumptions = [
@@ -195,6 +267,13 @@ class Renderer(unittest.TestCase):
         self.assertEqual([s["tokens"] for s in data["scenarios"]], [50, 1_000_000])
         self.assertEqual(data["total"], 100)
         raw = aggregate()
+        localized = renderer.report_data(self.audit, estimates=path, lang="zh")
+        for i in range(2):
+            self.assertNotEqual(
+                data["scenarios"][i]["method"], localized["scenarios"][i]["method"]
+            )
+            self.assertIn("usage", data["scenarios"][i]["method"])
+            self.assertIn("实际", localized["scenarios"][i]["method"])
         raw["channels"]["Pi"]["credits"] = 5
         mixed = self.fixture("mixed.json", raw)
         self.assertEqual(len(renderer.report_data(mixed)["credits"]), 2)
@@ -232,18 +311,27 @@ class Renderer(unittest.TestCase):
             "art.js",
             "score.js",
             "motion.js",
+            "locale.js",
+            "demo.js",
             "wrapped.js",
         ):
             (self.root / filename).write_text(filename, encoding="utf-8")
-        template = '<script type="application/json">__DATA__</script>/*__CSS__*//*__ART__*//*__SCORE__*//*__MOTION__*//*__JS__*/'
+        template = '<script lang="__LANG__" type="application/json">__DATA__</script>__META__/*__CSS__*//*__ART__*//*__SCORE__*//*__MOTION__*//*__LOCALE__*//*__JS__*/'
         (self.root / "wrapped.html").write_text(template, encoding="utf-8")
-        payload = (
-            "</script><script>alert(1)</script>&\u2028\u2029/*__ART__*/__DATA__\\1"
-        )
+        payload = "</script><script>alert(1)</script>&\u2028\u2029/*__ART__*/__LANG____META__/*__LOCALE__*/__DATA__\\1"
         with patch.object(renderer, "ASSETS", self.root):
             html = renderer.render({"title": payload})
+            zh = renderer.render({"lang": "zh", "webDemo": True, "title": payload})
+        self.assertIn('lang="en"', html)
+        self.assertIn('lang="zh-CN"', zh)
+        self.assertNotIn("twitter:card", html)
+        self.assertIn("twitter:card", zh)
+        self.assertNotIn("demo.js", html)
+        self.assertIn("demo.js", zh)
         self.assertEqual(html.count("</script>"), 1)
-        self.assertTrue(html.endswith("wrapped.cssart.jsscore.jsmotion.jswrapped.js"))
+        self.assertTrue(
+            html.endswith("wrapped.cssart.jsscore.jsmotion.jslocale.jswrapped.js")
+        )
         raw_json = html.split(">", 1)[1].split("</script>", 1)[0]
         self.assertFalse(set("<>&\u2028\u2029").intersection(raw_json))
         self.assertEqual(json.loads(raw_json)["title"], payload)

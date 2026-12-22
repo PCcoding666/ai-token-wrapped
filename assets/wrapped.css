@@ -1560,3 +1560,315 @@ footer {
     margin-top: 8px;
   }
 }
+
+/* Rotating a square around the round vinyl must not widen the viewport. */
+html,
+body {
+  overflow-x: clip;
+}
+/* The public listening room adds a language link and the invitation to create. */
+.web-demo .actions {
+  gap: clamp(12px, 1.65vw, 28px);
+}
+.lang-switch,
+.make-actions a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.lang-switch {
+  white-space: nowrap;
+  text-decoration: none;
+  padding: 10px 0;
+}
+.lang-switch:hover {
+  text-decoration: underline;
+}
+.actions .make {
+  width: auto;
+  border-radius: 99px;
+  padding: 0 17px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.actions .make:hover {
+  background: var(--rust);
+}
+.make-actions {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+#prompt {
+  display: block;
+  width: 100%;
+  min-height: 12em;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fffdf7;
+  font: inherit;
+  line-height: 1.48;
+}
+html[lang="en"] h1 {
+  line-height: 1.01;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+html[lang="en"] h1.medium {
+  font-size: clamp(44px, min(6.1vw, 9.5vh), 99px);
+}
+html[lang="en"] h1.long {
+  font-size: clamp(34px, min(4.7vw, 7.7vh), 80px);
+}
+html[lang="en"] :is(.intro-text, .index > p, .memory p) {
+  line-height: 1.54;
+  text-wrap: pretty;
+}
+html[lang="en"] .intro-text {
+  max-width: 25em;
+}
+html[lang="en"] .film h1.medium {
+  font-size: 87px;
+}
+html[lang="en"] .film h1.long {
+  font-size: 66px;
+}
+html[lang="en"] .film .memory h3 {
+  line-height: 1.1;
+}
+html[lang="en"] .film .memory p {
+  line-height: 1.5;
+}
+@media (max-width: 950px) {
+  .web-demo .actions button > span:not(.equalizer) {
+    display: none;
+  }
+  .web-demo .actions .outline {
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .web-demo .actions {
+    gap: 10px;
+  }
+  .web-demo .actions .make {
+    font-size: 13px;
+    padding: 0 12px;
+    min-height: 35px;
+  }
+  .web-demo .actions .make svg {
+    display: none;
+  }
+  html[lang="en"] h1,
+  html[lang="en"] h1.medium {
+    font-size: clamp(36px, 11.4vw, 64px);
+  }
+  html[lang="en"] h1.long {
+    font-size: clamp(29px, 9vw, 49px);
+  }
+  html[lang="en"] .intro-text {
+    margin-inline: auto;
+  }
+  html[lang="en"] #rhythm h2 br {
+    display: block;
+  }
+  html[lang="en"] #tracks button span {
+    display: none;
+  }
+  html[lang="en"] #tracks button {
+    font-size: clamp(11px, 3.1vw, 15px);
+  }
+  html[lang="en"] .memory-list button {
+    flex-basis: 53%;
+  }
+  #prompt {
+    min-height: 15em;
+  }
+}
+@media (max-width: 500px) {
+  .web-demo .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .web-demo .logo {
+    height: 28px;
+  }
+  .web-demo .actions {
+    gap: clamp(6px, 3vw, 16px);
+  }
+}
+@media (max-width: 359px) {
+  .web-demo .actions button:not(.make) {
+    width: 27px;
+  }
+  .web-demo .actions {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 790px) {
+  #intro .album {
+    width: min(85%, 36svh);
+  }
+  #intro,
+  .scene {
+    gap: 15px;
+  }
+  #intro .volume {
+    margin: 12px 0;
+  }
+  #intro .intro-text,
+  .index > p {
+    margin-top: 9px;
+  }
+  #intro .start {
+    gap: 8px;
+  }
+  #intro .start small {
+    text-align: center;
+  }
+  #intro .start br {
+    display: none;
+  }
+  #intro .start small span:before {
+    content: " · ";
+  }
+  #intro .primary {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .memory-list {
+    margin-top: 9px;
+  }
+  .memory p {
+    font-size: 14px;
+    margin: 8px 0 14px;
+  }
+  .memory h3 {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .memory .etching {
+    height: 64px;
+    margin: 5px 0 14px;
+  }
+  .memory .print-foot {
+    padding-top: 9px;
+  }
+  html[lang="en"] h2 {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+  html[lang="en"] #rhythm h2 br {
+    display: none;
+  }
+  html[lang="en"] #rhythm h2 {
+    font-size: clamp(25px, 7.5vw, 32px);
+  }
+  #end .letter {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #end .jacket img {
+    width: 24%;
+  }
+  .graph #bars {
+    height: 105px;
+  }
+}
+@media (max-width: 760px) and (max-height: 680px) {
+  #intro .album {
+    width: min(78%, 30svh);
+  }
+  #intro .start small {
+    max-width: 100%;
+  }
+  .memory {
+    padding: 14px;
+  }
+  #tools .turntable {
+    width: 31%;
+  }
+  .ranks {
+    margin-top: 13px;
+  }
+  #end .jacket {
+    display: none;
+  }
+  .eyebrow {
+    font-size: 11px;
+    margin-bottom: 7px;
+  }
+  header {
+    min-height: 54px;
+  }
+  .graph .print-head {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 760px) {
+  .graph #bars {
+    margin: 16px 0 32px;
+  }
+  #tools .turntable .label {
+    font-size: clamp(10px, 8cqw, 13px);
+  }
+  #tools .turntable .label span {
+    font-size: clamp(8px, 6cqw, 10px);
+  }
+  .graph > small {
+    display: block;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  #rhythm .index > p {
+    font-size: 14px;
+    line-height: 1.32;
+    margin-top: 6px;
+  }
+  #rhythm .graph {
+    padding-top: 6px;
+  }
+  #rhythm .switch button {
+    font-size: 12px;
+  }
+  #rhythm .switch {
+    gap: 4px;
+  }
+  #rhythm .graph #bars {
+    margin: 9px 0 26px;
+    height: 93px;
+  }
+  #rhythm #dayline {
+    margin: 6px 0;
+  }
+  #rhythm .chart-info {
+    font-size: 14px;
+  }
+  #rhythm .strip button {
+    height: 20px;
+  }
+  #rhythm .strip {
+    margin-bottom: 2px;
+  }
+  #rhythm .graph > small {
+    font-size: 11px;
+  }
+  #rhythm small {
+    line-height: 1.3;
+  }
+  #tools .turntable {
+    padding: 1.2%;
+    width: 34%;
+  }
+  #tools .turntable .label {
+    width: 64%;
+  }
+}

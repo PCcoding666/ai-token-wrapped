@@ -1,0 +1,28 @@
+{
+  "name": "Mia",
+  "title": "A pocket\nfull of stars",
+  "intro": "In January, you wanted to name a bright dot over the balcony. By December, Dad was using your app to find Jupiter on his own.",
+  "memories": [
+    {
+      "date": "2026-01-17",
+      "title": "One white dot",
+      "body": "You sent a photo that was almost black. A row of streetlights. One white dot in the corner. We added the time and the direction you were facing, then drew a map with just three stars."
+    },
+    {
+      "date": "2026-04-09",
+      "title": "Dad tried to pinch",
+      "body": "You handed Dad the first build. He put two fingers on the sky and spread them apart. Nothing happened. That night, we traded the tiny plus and minus buttons for pinch to zoom."
+    },
+    {
+      "date": "2026-08-12",
+      "title": "No signal on the mountain",
+      "body": "For the meteor shower, you’d downloaded the road map and forgotten the star catalog. Your first commit back home made the entire summer sky work offline."
+    },
+    {
+      "date": "2026-12-05",
+      "title": "A six-second voice note",
+      "body": "Dad had found Jupiter, just to the right of the clothesline. You put that in the release notes. It was the only line in that version."
+    }
+  ],
+  "letter": "Mia, remember the photo you almost deleted?\n\nIt took a few late nights to get celestial coordinates right. Dad found a much simpler way to give directions. Find the clothesline. Look a little to the right.\n\nBefore you add another star, go stand out on the balcony with him."
+}

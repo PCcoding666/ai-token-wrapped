@@ -149,7 +149,9 @@ async def encode(pages, args, duration, command):
 
 
 async def export(playwright, args, ffmpeg, root):
-    data = renderer.report_data(args.audit, story=args.story, share=args.share)
+    data = renderer.report_data(
+        args.audit, story=args.story, share=args.share, lang=args.lang
+    )
     html = root / "film.html"
     renderer.save_report(html, renderer.render(data))
     video = root / "film.mp4"
@@ -185,6 +187,7 @@ async def export(playwright, args, ffmpeg, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audit", type=Path, help="token-audit/v1 aggregate JSON")
+    renderer.add_language_option(parser)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--story", type=Path, help="reviewed private story JSON")
     mode.add_argument(

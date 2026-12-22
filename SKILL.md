@@ -5,16 +5,17 @@ description: Create a personal, autoplaying offline HTML year in review or a mus
 
 # AI Token Wrapped
 
-Turn the user's own year into a playable record. The scripts count and draw. **You write the story** using details the user can recognize. The UI is Chinese. Follow the user's language for your prose.
+Turn the user's own year into a playable record. The scripts count and draw. **You write the story** using details the user can recognize. Match the user's requested language in the story and the reply. Choose the interface once for both HTML and MP4. Use `REPORT_LANG=zh` for Chinese or `REPORT_LANG=en` for English (the default). For other languages, keep the story in the requested language and explain that the controls are in English.
 
 ## 1. Establish the scope and count
 
-Use the requested device, year, cutoff and timezone. Defaults are the current machine and local calendar year through today. A screenshot or an old export is a separate source, never proof of a live scan. If the user only wants a demo, run the synthetic example below and stop. If given a v1 aggregate, skip collection. Never substitute your sandbox for the user's computer.
+Use the requested device, year, cutoff and timezone. Defaults are the current machine and local calendar year through today. A screenshot or an old export is a separate source, never proof of a live scan. If the user only wants a demo, run the synthetic example below and stop. If given a v1 aggregate, skip collection. When local files are unavailable, offer to render a user-provided aggregate or show the fictional demo. Never substitute your sandbox for the user's computer.
 
 Run paths from this skill folder. Use Python 3.9+ and a private output directory **outside the repository**. Choose fresh paths or reuse the user's requested paths. For example on macOS/Linux:
 
 ```sh
 umask 077
+REPORT_LANG=en  # Set to zh for Chinese
 OUT="$(mktemp -d "$HOME/Token-Wrapped-XXXXXXXX")"
 python3 scripts/audit.py --out "$OUT/audit.json"
 ```
@@ -36,13 +37,13 @@ When memory is unavailable, use facts already supplied. If the user wants more p
 ## 3. Render, check and hand back
 
 ```sh
-python3 scripts/render_wrapped.py "$OUT/audit.json" --story "$OUT/story.json" --out "$OUT/Token-Wrapped.html"
+python3 scripts/render_wrapped.py "$OUT/audit.json" --lang "$REPORT_LANG" --story "$OUT/story.json" --out "$OUT/Token-Wrapped.html"
 ```
 
 Omit `--story` for a data-only report. Use `--comparison other.json` for an independent device, `--scenarios assumptions.json` only for requested, verified, single-unit estimates. Keep estimates separate. For a second, reduced version:
 
 ```sh
-python3 scripts/render_wrapped.py "$OUT/audit.json" --share --out "$OUT/Share.html"
+python3 scripts/render_wrapped.py "$OUT/audit.json" --lang "$REPORT_LANG" --share --out "$OUT/Share.html"
 ```
 
 Check the generated file, totals, chapter names, highest tool and month against the aggregate. If a browser is available, open it locally and test memory navigation, statistics and poster preview. Verify that any reduced file actually omits personal text and fine-grained times in its embedded data. Share mode still discloses precise usage, tool names, monthly totals, cache volume and cutoff. Check custom tool labels. The private HTML embeds the story in readable text.
@@ -56,8 +57,8 @@ The interactive edition starts muted and advances automatically except under red
 Use the same reviewed inputs for a local 16:9 MP4. Check for Python Playwright, Chromium or Chrome, and FFmpeg with libx264 and AAC. HTML only requires the standard library. The exporter renders local frames with interactive controls removed and synthesizes its score offline.
 
 ```sh
-python3 scripts/export_video.py "$OUT/audit.json" --story "$OUT/story.json" --out "$OUT/Token-Wrapped.mp4"
-python3 scripts/export_video.py "$OUT/audit.json" --share --out "$OUT/Share.mp4"
+python3 scripts/export_video.py "$OUT/audit.json" --lang "$REPORT_LANG" --story "$OUT/story.json" --out "$OUT/Token-Wrapped.mp4"
+python3 scripts/export_video.py "$OUT/audit.json" --lang "$REPORT_LANG" --share --out "$OUT/Share.mp4"
 ```
 
 Generate the requested edition only. Omit `--story` for data only. Use `--channel chrome` with installed Google Chrome, `--silent` for no music, `--jobs 1` on constrained machines, or `--width 1280` for 720p. Default is 1080p, 24 fps, stereo music and no narration. Verify dimensions, duration and tracks with ffprobe and inspect representative frames. Keep the private MP4 local just like its HTML counterpart.
@@ -65,5 +66,6 @@ Generate the requested edition only. Omit `--story` for data only. Use `--channe
 ## Synthetic demo only
 
 ```sh
-python3 scripts/render_wrapped.py examples/demo.audit.json --story examples/demo.story.json --out demo.html
+python3 scripts/render_wrapped.py examples/demo.audit.json --lang en --story examples/demo.en.story.json --out demo.html
+python3 scripts/render_wrapped.py examples/demo.audit.json --lang zh --story examples/demo.story.json --out demo-zh.html
 ```

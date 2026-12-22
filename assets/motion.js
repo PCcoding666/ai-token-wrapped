@@ -62,7 +62,12 @@ function runningOrder(data, letter) {
   }
   // Approximate reading time. English words and long numbers occupy less time
   // than the same number of CJK characters.
-  const length = (text) => text.replace(/[a-zA-Z0-9.]+/g, "xx").replace(/\s/g, "").length;
+  const length = (text) => {
+    const words = text.match(/[A-Za-z0-9]+(?:[’'-][a-zA-Z]+)*/g) || [];
+    const cjk =
+      text.match(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Katakana}\p{Script=Hiragana}]/gu) || [];
+    return Math.max(words.length * 2.45 + cjk.length, text.replace(/\s/g, "").length * 0.4);
+  };
   add("intro", 0, Math.max(8, 2 + length(data.story.intro || "") / 7));
   (data.story.memories || []).forEach((m, i) =>
     add("memories", i, Math.max(7, 1.7 + length(m.body) / 7)),

@@ -25,3 +25,8 @@ __pycache__/
 *.mp4
 *.webm
 *.wav
+!examples/demo.en.story.json
+!docs/zh.html
+!docs/cover-zh.png
+!docs/memory-zh.png
+!docs/social.png
