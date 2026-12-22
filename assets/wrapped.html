@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f3eb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>AI Token Wrapped</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.9l13 7.3a1 1 0 0 1 0 1.8l-13 7.3a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+  <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0v32M0 16h32M4.7 4.7l22.6 22.6M4.7 27.3 27.3 4.7" stroke-width="4.6" stroke-linecap="butt"/></symbol>
+</svg>
+<div id="app">
+  <header>
+    <button class="brand" data-go="0" aria-label="Token Wrapped 封面"><i class="logo"></i>Token Wrapped</button>
+    <div class="actions">
+      <button id="audio" aria-pressed="false" aria-label="按月度用量生成的背景音乐" title="用十二个月的用量谱成一段旋律">
+        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="sound-text">声音关</span>
+      </button>
+      <button id="details" aria-label="用量明细"><svg><use href="#list"/></svg><span>用量明细</span></button>
+      <button class="outline" id="poster" aria-label="保存海报"><svg><use href="#export"/></svg><span>保存海报</span></button>
+    </div>
+  </header>
+  <main id="story" tabindex="-1">
+    <section id="intro" data-name="序曲" class="scene">
+      <div class="album">
+        <div class="disc" aria-hidden="true"><div class="label"><b>TW</b><i></i><span>STEREO</span></div></div>
+        <canvas id="sleeve" width="1280" height="1280" aria-label="由十二个月的 Token 用量生成的日落山景唱片封套"></canvas>
+      </div>
+      <div id="opening" class="copy"></div>
+    </section>
+    <section id="memories" class="scene" data-name="记忆" hidden></section>
+    <section id="rhythm" class="scene" data-name="节奏" hidden></section>
+    <section id="tools" class="scene" data-name="搭档" hidden></section>
+    <section id="end" class="scene" data-name="尾声" hidden></section>
+  </main>
+  <footer>
+    <nav id="tracks" aria-label="曲目"></nav>
+    <div class="transport">
+      <button class="round back" id="prev" aria-label="上一章"><svg><use href="#arrow"/></svg></button>
+      <button class="round" id="next" aria-label="下一章"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </footer>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="dialog-head"><h2 id="sheet-title"></h2><button aria-label="关闭" class="round" id="dismiss"><svg><use href="#close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<div role="status" id="status"></div>
+<noscript>开启 JavaScript 即可在本地查看这份年度回顾。</noscript>
+<script type="application/json" id="aggregate-data">__DATA__</script>
+<script>/*__ART__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

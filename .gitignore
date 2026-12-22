@@ -1,0 +1,24 @@
+# Private exports and input ledgers
+*.json
+*.jsonl
+*.sqlite*
+*.db*
+*.html
+*.zip
+*.png
+!assets/wrapped.html
+!examples/demo.audit.json
+!examples/demo.story.json
+!docs/index.html
+!docs/cover.png
+!docs/memory.png
+private/
+out/
+reports/
+.env*
+*.pem
+*.key
+__pycache__/
+.venv/
+.ruff_cache/
+.DS_Store

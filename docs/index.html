@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f3eb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>AI Token Wrapped</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f7f5ef;
+  --ink: #1c1d1b;
+  --muted: #686862;
+  --line: #d7d4ca;
+  --accent: #f14b22;
+  --rust: #c93916;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font:
+    16px/1.55 "Helvetica Neue",
+    Arial,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ol {
+  margin: 0;
+}
+body {
+  min-width: 290px;
+  overflow-wrap: anywhere;
+}
+body:before,
+.memory:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  opacity: 0.06;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 190 190' xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='1' d='M0 0h190v190H0z'/%3E%3C/svg%3E");
+}
+button,
+a {
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button {
+  border: 0;
+  background: none;
+  font: inherit;
+  padding: 0;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    transform 0.18s;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #3578cc;
+  outline-offset: 3px;
+}
+#story:focus {
+  outline: none;
+}
+button,
+svg,
+a.primary {
+  vertical-align: middle;
+}
+svg {
+  width: 1.32em;
+  height: 1.32em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.icons {
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+[hidden] {
+  display: none !important;
+}
+#app {
+  margin: auto;
+  width: min(88%, 1340px);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+header,
+footer,
+.brand,
+.actions,
+.actions button,
+.start,
+.eyebrow,
+.primary,
+.transport,
+.round,
+#tracks,
+#tracks button,
+.dialog-head,
+.print-head,
+.print-foot,
+.chart-info,
+.switch {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+.dialog-head,
+.print-head,
+.print-foot,
+.chart-info {
+  justify-content: space-between;
+}
+header {
+  min-height: clamp(74px, 11vh, 108px);
+  gap: 12px;
+}
+.brand {
+  gap: 11px;
+  font-size: clamp(19px, 1.7vw, 26px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.logo {
+  height: 1.34em;
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      var(--paper) 0 8%,
+      transparent 9% 18%,
+      var(--paper) 19% 24%,
+      transparent 25% 36%,
+      var(--paper) 37% 43%,
+      transparent 44% 54%,
+      var(--paper) 55% 60%,
+      transparent 61%
+    ),
+    var(--accent);
+  transform: rotate(-27deg) skew(-6deg);
+}
+.actions {
+  gap: clamp(14px, 2.5vw, 38px);
+  font-size: 14px;
+  font-weight: 550;
+}
+.actions button {
+  gap: 8px;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.outline,
+.round {
+  border: 1px solid #bfbeb6;
+  border-radius: 99px;
+}
+.outline {
+  padding: 0 18px;
+}
+.equalizer {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+}
+.equalizer i {
+  display: block;
+  background: currentColor;
+  width: 2px;
+  border-radius: 4px;
+  height: 6px;
+}
+.equalizer i:nth-child(2),
+.equalizer i:nth-child(4) {
+  height: 12px;
+  animation-delay: -0.23s;
+}
+.equalizer i:nth-child(3) {
+  height: 17px;
+  animation-delay: -0.4s;
+}
+.playing .equalizer i {
+  animation-name: eq;
+  animation-duration: 0.58s;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.playing #audio,
+.red {
+  color: var(--accent);
+}
+@keyframes eq {
+  to {
+    transform: scaleY(0.38);
+  }
+}
+#story {
+  flex: auto;
+  display: grid;
+  align-items: center;
+  padding: clamp(28px, 5.5vh, 112px) 0;
+}
+.scene {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  gap: 6%;
+  align-items: center;
+  width: 96%;
+  margin: 0 auto;
+  animation: slide 0.38s ease-out both;
+  min-width: 0;
+}
+.scene > * {
+  min-width: 0;
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#intro {
+  grid-template-columns: 54% 39%;
+  gap: 7%;
+}
+.album {
+  position: relative;
+  width: min(100%, 85vh);
+  aspect-ratio: 1.365;
+  margin: auto;
+  isolation: isolate;
+}
+#sleeve,
+.jacket img {
+  display: block;
+  width: 73.26%;
+  position: relative;
+  box-shadow:
+    0 1px 2px #0e142655,
+    0 6px 14px -6px #0e142646,
+    0 22px 30px -16px #0e142655;
+  z-index: 2;
+  border-radius: 2px;
+}
+.album:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.8%;
+  background: linear-gradient(90deg, #ffffff2b, #00000017, transparent);
+  z-index: 3;
+}
+.disc {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  container-type: inline-size;
+  background:
+    repeating-radial-gradient(circle closest-side, #0002 0 1px, #fff1 1.2px 1.7px, #0002 2px 3px),
+    radial-gradient(
+      circle closest-side,
+      transparent 45%,
+      #0b0b0c 46%,
+      transparent 47% 62%,
+      #111 63%,
+      transparent 64% 77%,
+      #111 78%,
+      transparent 79% 94%,
+      #131315 96%,
+      #333 97%,
+      #0c0d0d 98%
+    ),
+    conic-gradient(
+      from 20deg,
+      #111 0deg,
+      #171717 16deg,
+      #515152 40deg,
+      #202021 62deg,
+      #080808 73deg,
+      #181819 108deg,
+      #373737 118deg,
+      #0c0c0c 142deg,
+      #111 180deg,
+      #545454 218deg,
+      #111 240deg,
+      #161616 293deg,
+      #292929 306deg,
+      #111 340deg
+    );
+  box-shadow:
+    0 0 0 1px #000,
+    0 10px 20px -8px #1617176b;
+}
+.album .disc {
+  position: absolute;
+  width: 70.5%;
+  right: 1%;
+  top: 1.9%;
+  transition: transform 0.7s ease-out;
+}
+.label {
+  background: #ff552a;
+  width: 35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  box-shadow:
+    inset 0 0 0 2px #0004,
+    inset 0 0 0 5px #fff2,
+    inset 0 0 0 7px #15151533;
+}
+.album .label {
+  color: #181717;
+  font: bold 5cqw/1 Arial;
+  letter-spacing: -0.06em;
+}
+.label i {
+  width: 7%;
+  aspect-ratio: 1;
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px #222;
+}
+.album .label span {
+  font: 600 2.1cqw var(--mono);
+  letter-spacing: 0.05em;
+}
+.playing .album .disc .label {
+  animation: spin 14s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.eyebrow {
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  margin-bottom: clamp(16px, 2.2vh, 28px);
+}
+.eyebrow svg {
+  font-size: 16px;
+  color: var(--accent);
+}
+h1,
+h2 {
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+h1 {
+  white-space: pre-line;
+  font-size: clamp(50px, min(5.85vw, 9.6vh), 92px);
+  margin-left: -0.034em;
+}
+h1.medium {
+  font-size: clamp(34px, 4.4vw, 72px);
+}
+h1.long {
+  font-size: clamp(24px, 3.1vw, 52px);
+}
+.period {
+  display: inline-block;
+  width: 0.165em;
+  height: 0.165em;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-left: 0.07em;
+}
+h2 {
+  font-size: clamp(38px, 4.6vw, 74px);
+}
+p {
+  line-height: 1.8;
+  color: #595a55;
+}
+.intro-text,
+.index > p {
+  white-space: pre-line;
+  margin-top: clamp(16px, 2.6vh, 30px);
+  max-width: 26em;
+  font-size: clamp(15px, 1.24vw, 19px);
+}
+.volume {
+  margin: clamp(21px, 3.4vh, 42px) 0;
+  line-height: 1.2;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.volume strong {
+  font-size: clamp(28px, 2.85vw, 48px);
+  letter-spacing: -0.055em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.volume span {
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.17vw, 20px);
+  color: var(--muted);
+}
+.start {
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.primary {
+  display: inline-flex;
+  gap: 12px;
+  justify-content: center;
+  min-height: 54px;
+  border-radius: 50px;
+  background: var(--ink);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0 28px;
+}
+.primary svg {
+  width: 18px;
+}
+small,
+.subtle {
+  color: var(--muted);
+  font-size: 13px;
+}
+.start small {
+  font-size: 12px;
+  line-height: 1.65;
+}
+footer {
+  gap: 7%;
+  min-height: clamp(92px, 13vh, 142px);
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+#tracks {
+  gap: clamp(28px, 5vw, 90px);
+}
+#tracks button {
+  gap: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  position: relative;
+  white-space: nowrap;
+  min-height: 44px;
+}
+#tracks button span,
+.print-head {
+  font: 500 13px/1.5 var(--mono);
+  letter-spacing: 0.05em;
+}
+#tracks button[aria-current="step"] {
+  color: var(--ink);
+  font-weight: bold;
+}
+#tracks button[aria-current="step"] span {
+  color: var(--rust);
+  font-weight: bold;
+}
+#tracks button[aria-current="step"]:after {
+  content: "";
+  height: 3px;
+  background: var(--accent);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.transport {
+  gap: 12px;
+}
+.round {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  flex: none;
+}
+.round:disabled {
+  opacity: 0.35;
+}
+.back svg {
+  transform: rotate(180deg);
+}
+#next:not(:disabled) {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+/* The printed liner notes. */
+.memory-list,
+.ranks {
+  margin-top: 32px;
+  position: relative;
+  max-height: 44vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.memory-list button,
+.ranks button {
+  border-top: 1px solid var(--line);
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  min-height: 62px;
+  padding: 10px 3px;
+}
+.memory-list button {
+  grid-template-columns: 62px 1fr 28px;
+  font-size: clamp(16px, 1.45vw, 23px);
+  font-weight: 550;
+}
+.memory-list time {
+  font: 14px var(--mono);
+  color: var(--muted);
+}
+.memory-list svg {
+  visibility: hidden;
+}
+.memory-list [aria-pressed="true"],
+.memory-list [aria-pressed="true"] time {
+  color: var(--rust);
+}
+.memory-list [aria-pressed="true"] svg {
+  visibility: visible;
+}
+.memory {
+  --print: #283e74;
+  --sun: #ff6335;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 3vw, 52px);
+  color: #fef5df;
+  background: var(--print);
+  box-shadow: 0 16px 24px -18px #12172e77;
+  overflow: hidden;
+}
+.memory:before {
+  position: absolute;
+  opacity: 0.24;
+}
+.memory[data-tint="1"] {
+  --print: #15565a;
+  --sun: #f4ae44;
+}
+.memory[data-tint="2"] {
+  --print: #502943;
+  --sun: #ffa887;
+}
+.memory[data-tint="3"] {
+  --print: #853523;
+  --sun: #fdd98c;
+}
+.etching {
+  position: relative;
+  height: clamp(100px, 17vh, 196px);
+  overflow: hidden;
+  margin: 12px 0 30px;
+  border-bottom: 1px solid #ffefcd77;
+}
+.etching i {
+  position: absolute;
+  bottom: -10%;
+  height: 93%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  transform: translateX(-50%);
+}
+.etching:after,
+.etching:before {
+  content: "";
+  position: absolute;
+  width: 145%;
+  left: -36%;
+  height: 188%;
+  top: 41%;
+  border-radius: 50%;
+  z-index: 2;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    var(--print) 0 3px,
+    #ffefcd 3.4px 4px,
+    var(--print) 4.5px 7px
+  );
+  transform: rotate(14deg);
+}
+.etching:after {
+  transform: rotate(-18deg);
+  left: -6%;
+  top: 53%;
+}
+.memory h3 {
+  font-size: clamp(23px, 2.6vw, 40px);
+  letter-spacing: -0.03em;
+}
+.memory p {
+  color: inherit;
+  margin: 12px 0 26px;
+  white-space: pre-line;
+}
+.print-foot {
+  border-top: 1px solid #fff4;
+  padding-top: 16px;
+  gap: 14px;
+  font-size: 13px;
+}
+.print-foot button {
+  min-width: max-content;
+  font-size: 14px;
+}
+.print-foot svg {
+  margin-left: 4px;
+}
+/* Usage inspection. */
+.graph {
+  border-top: 2px solid;
+  margin: 15px 0;
+  padding: 20px 0 0;
+}
+.switch {
+  gap: 12px;
+}
+.switch button {
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font: 500 14px sans-serif;
+}
+.switch [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+#bars {
+  display: flex;
+  align-items: stretch;
+  height: clamp(150px, 29vh, 330px);
+  margin: 36px 0 45px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(to bottom, #12121212 1px, transparent 1px) 0 0 /100% 25%;
+}
+#bars button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-width: 0;
+}
+.bar {
+  background: var(--ink);
+  min-height: 3px;
+  width: 66%;
+  border-radius: 2px 2px 0 0;
+  transition:
+    height 0.3s,
+    background 0.16s;
+}
+#bars [aria-pressed="true"] .bar {
+  background: var(--accent);
+}
+.tick {
+  position: absolute;
+  top: calc(100% + 9px);
+  font: 13px var(--mono);
+}
+.chart-info {
+  font-size: clamp(16px, 1.35vw, 23px);
+  gap: 8px;
+}
+#dayline {
+  min-height: 72px;
+  margin: 12px 0 8px;
+}
+.strip {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.strip button {
+  flex: 1;
+  height: 30px;
+  background: rgb(227 65 21 / var(--intensity));
+}
+.strip button:disabled {
+  background: #e9e4d9;
+}
+.strip .chosen {
+  outline: 2px solid;
+  outline-offset: -2px;
+}
+.turntable {
+  width: min(96%, 53vh);
+  border-radius: 50%;
+  padding: 2.3%;
+  margin: auto;
+}
+.turntable .disc {
+  width: 100%;
+  box-shadow: 0 0 0 5px var(--paper);
+}
+.turntable .label {
+  width: 48%;
+  color: white;
+  font:
+    bold clamp(13px, 5cqw, 26px) / 1.1 Arial,
+    sans-serif;
+  text-align: center;
+  padding: 3%;
+}
+.turntable .label span {
+  font: 600 max(10px, 3.3cqw) var(--mono);
+}
+.ranks {
+  max-height: none;
+  margin: 18px 0;
+}
+.ranks button {
+  grid-template-columns: 26px minmax(100px, 1.1fr) 1fr 76px;
+  gap: 8px;
+  min-height: 40px;
+  padding: clamp(5px, 1vh, 12px) 1px;
+}
+.ranks button span:last-child {
+  text-align: right;
+  font: 14px var(--mono);
+}
+.ranks [aria-pressed="true"] {
+  color: var(--rust);
+}
+.ranks b {
+  font-weight: 550;
+}
+.meter {
+  height: 6px;
+  background: #e6e2d8;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--color);
+  width: var(--width);
+}
+#tool-stat {
+  font-size: 14px;
+  color: var(--muted);
+}
+.jacket img {
+  width: min(90%, 50vh);
+  margin: auto;
+  transform: rotate(-5deg);
+}
+#end .start {
+  margin-top: 34px;
+}
+#end .letter {
+  color: #393936;
+  line-height: 1.92;
+}
+dialog {
+  padding: 0 clamp(20px, 4vw, 42px) 34px;
+  width: min(94vw, 610px);
+  max-height: 89svh;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: #10141973;
+  backdrop-filter: blur(5px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.dialog-head {
+  position: sticky;
+  top: 0;
+  padding: 19px 0;
+  background: var(--paper);
+}
+.dialog-head h2 {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.dialog-head button {
+  width: 38px;
+  height: 38px;
+}
+dialog p {
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+dialog h3 {
+  font-size: 26px;
+}
+dialog h4 {
+  margin: 16px 0 8px;
+}
+dialog ol {
+  padding: 0;
+  list-style: none;
+  margin-bottom: 17px;
+}
+dialog li {
+  display: grid;
+  grid-template-columns: 1fr auto 19%;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+  font-size: 14px;
+  padding: 9px 0;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+dialog li :last-child {
+  text-align: right;
+  color: var(--muted);
+}
+.poster-image {
+  width: min(100%, 36vh);
+  display: block;
+  box-shadow: 0 3px 14px #0002;
+  margin: 10px auto 24px;
+}
+dialog:has(.poster-image) #content {
+  text-align: center;
+}
+#status:not(:empty) {
+  position: fixed;
+  bottom: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+  text-align: center;
+  width: max-content;
+  max-width: 90%;
+  font-size: 14px;
+  border-radius: 12px;
+  z-index: 5;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    color: var(--rust);
+  }
+  .outline:hover,
+  .round:not(:disabled):hover {
+    border-color: var(--ink);
+  }
+  button.primary:hover,
+  a.primary:hover,
+  #next:not(:disabled):hover {
+    background: var(--rust);
+    color: white;
+    border-color: var(--rust);
+  }
+  .print-foot button:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .album:hover .disc {
+    transform: translateX(4%);
+  }
+  #bars button:hover .bar {
+    background: var(--accent);
+  }
+  #tracks button:hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 1050px) {
+  #app {
+    width: 91%;
+  }
+  .scene {
+    width: 100%;
+  }
+  #intro {
+    grid-template-columns: 52% 43%;
+    gap: 5%;
+  }
+  .start {
+    gap: 15px;
+  }
+  .primary {
+    min-height: 48px;
+    padding: 0 21px;
+  }
+  .actions {
+    gap: 20px;
+  }
+  .ranks button {
+    grid-template-columns: 22px 1.4fr 1fr 65px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  #app {
+    width: min(89%, 560px);
+  }
+  header {
+    min-height: 66px;
+    gap: 6px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .actions button {
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+  }
+  .actions button > span:not(.equalizer) {
+    display: none;
+  }
+  .actions .outline {
+    border: 0;
+  }
+  .actions svg {
+    width: 21px;
+    height: 21px;
+  }
+  #story {
+    padding: 25px 0 36px;
+  }
+  .scene,
+  #intro {
+    grid-template-columns: 100%;
+    gap: 32px;
+  }
+  .album {
+    width: min(95%, 49svh, 510px);
+  }
+  .copy {
+    text-align: center;
+  }
+  .copy .eyebrow,
+  .volume,
+  .copy .start {
+    justify-content: center;
+  }
+  .eyebrow {
+    font-size: 13px;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(32px, 10vw, 59px);
+    line-height: 1.16;
+  }
+  h1.medium {
+    font-size: 34px;
+  }
+  h1.long {
+    font-size: 26px;
+  }
+  h2 {
+    font-size: 38px;
+  }
+  .intro-text,
+  .index > p {
+    font-size: 15px;
+    line-height: 1.75;
+    margin: 15px auto 0;
+  }
+  .index > p {
+    margin-left: 0;
+  }
+  .volume {
+    margin: 20px 0;
+    gap: 7px;
+  }
+  .volume strong {
+    font-size: 30px;
+  }
+  .start small {
+    text-align: left;
+    font-size: 11px;
+  }
+  footer {
+    gap: 3%;
+    min-height: 76px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #tracks {
+    gap: 0;
+    justify-content: space-between;
+    flex: 1;
+  }
+  #tracks button {
+    gap: 2px;
+    flex-direction: column;
+    font-size: 13px;
+    min-width: 37px;
+    height: 50px;
+  }
+  #tracks button span {
+    font-size: 11px;
+  }
+  .transport {
+    display: none;
+  }
+  .memory-list {
+    max-height: 226px;
+    margin-top: 18px;
+  }
+  .memory-list button {
+    min-height: 44px;
+    grid-template-columns: 44px 1fr 23px;
+    font-size: 15px;
+  }
+  .memory-list time {
+    font-size: 12px;
+  }
+  .memory p {
+    font-size: 15px;
+  }
+  .etching {
+    margin-bottom: 16px;
+    height: 96px;
+  }
+  .print-foot {
+    font-size: 11px;
+  }
+  .print-foot button {
+    font-size: 13px;
+  }
+  .turntable {
+    width: min(61%, 250px);
+  }
+  .jacket img {
+    width: min(54%, 220px);
+  }
+  #rhythm h2 br {
+    display: none;
+  }
+  #bars {
+    height: 174px;
+    margin-top: 23px;
+  }
+  .tick {
+    font-size: 11px;
+  }
+  #dayline {
+    min-height: 36px;
+  }
+  .graph {
+    margin: 0;
+  }
+  .ranks {
+    font-size: 14px;
+  }
+  .ranks button {
+    min-height: 44px;
+  }
+  .ranks button span:last-child {
+    font-size: 12px;
+  }
+  dialog li {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 16px;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .actions button {
+    width: 32px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  .start {
+    gap: 12px;
+  }
+  .primary {
+    padding: 0 17px;
+    font-size: 14px;
+  }
+  .ranks button {
+    grid-template-columns: 20px 1.7fr 1fr 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .album:hover .disc {
+    transform: none;
+  }
+}
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.9l13 7.3a1 1 0 0 1 0 1.8l-13 7.3a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+  <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0v32M0 16h32M4.7 4.7l22.6 22.6M4.7 27.3 27.3 4.7" stroke-width="4.6" stroke-linecap="butt"/></symbol>
+</svg>
+<div id="app">
+  <header>
+    <button class="brand" data-go="0" aria-label="Token Wrapped 封面"><i class="logo"></i>Token Wrapped</button>
+    <div class="actions">
+      <button id="audio" aria-pressed="false" aria-label="按月度用量生成的背景音乐" title="用十二个月的用量谱成一段旋律">
+        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="sound-text">声音关</span>
+      </button>
+      <button id="details" aria-label="用量明细"><svg><use href="#list"/></svg><span>用量明细</span></button>
+      <button class="outline" id="poster" aria-label="保存海报"><svg><use href="#export"/></svg><span>保存海报</span></button>
+    </div>
+  </header>
+  <main id="story" tabindex="-1">
+    <section id="intro" data-name="序曲" class="scene">
+      <div class="album">
+        <div class="disc" aria-hidden="true"><div class="label"><b>TW</b><i></i><span>STEREO</span></div></div>
+        <canvas id="sleeve" width="1280" height="1280" aria-label="由十二个月的 Token 用量生成的日落山景唱片封套"></canvas>
+      </div>
+      <div id="opening" class="copy"></div>
+    </section>
+    <section id="memories" class="scene" data-name="记忆" hidden></section>
+    <section id="rhythm" class="scene" data-name="节奏" hidden></section>
+    <section id="tools" class="scene" data-name="搭档" hidden></section>
+    <section id="end" class="scene" data-name="尾声" hidden></section>
+  </main>
+  <footer>
+    <nav id="tracks" aria-label="曲目"></nav>
+    <div class="transport">
+      <button class="round back" id="prev" aria-label="上一章"><svg><use href="#arrow"/></svg></button>
+      <button class="round" id="next" aria-label="下一章"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </footer>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="dialog-head"><h2 id="sheet-title"></h2><button aria-label="关闭" class="round" id="dismiss"><svg><use href="#close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<div role="status" id="status"></div>
+<noscript>开启 JavaScript 即可在本地查看这份年度回顾。</noscript>
+<script type="application/json" id="aggregate-data">{"year": 2026, "through": "2026-12-21", "total": 618704700, "cache": 400920645, "months": [20621475, 31007424, 19143172, 58427356, 43419880, 44859496, 62468640, 112739975, 80607795, 44931312, 76492710, 23985465], "days": {"2026-01-01": 1180610, "2026-01-02": 752565, "2026-01-03": 1621800, "2026-01-04": 695485, "2026-01-07": 1395780, "2026-01-08": 707055, "2026-01-10": 1083510, "2026-01-11": 575465, "2026-01-12": 1432800, "2026-01-13": 1070645, "2026-01-15": 981955, "2026-01-16": 244635, "2026-01-17": 880860, "2026-01-18": 235950, "2026-01-22": 259260, "2026-01-23": 1221820, "2026-01-24": 1308625, "2026-01-26": 1411230, "2026-01-27": 1283665, "2026-01-28": 685885, "2026-01-29": 1070510, "2026-01-30": 521365, "2026-02-01": 558712, "2026-02-02": 2571093, "2026-02-03": 2132053, "2026-02-04": 284473, "2026-02-05": 2448096, "2026-02-06": 2417380, "2026-02-08": 2194430, "2026-02-09": 1835988, "2026-02-10": 1866452, "2026-02-11": 2384137, "2026-02-14": 878822, "2026-02-15": 1209362, "2026-02-16": 825265, "2026-02-17": 637392, "2026-02-18": 2290876, "2026-02-21": 406427, "2026-02-22": 709212, "2026-02-26": 2168096, "2026-02-27": 1947575, "2026-02-28": 1241583, "2026-03-01": 1013856, "2026-03-02": 647776, "2026-03-03": 681300, "2026-03-04": 658556, "2026-03-05": 212788, "2026-03-07": 506124, "2026-03-09": 577736, "2026-03-10": 399752, "2026-03-13": 785428, "2026-03-14": 260268, "2026-03-15": 711320, "2026-03-16": 583684, "2026-03-17": 1556848, "2026-03-18": 1294372, "2026-03-20": 1274232, "2026-03-21": 885220, "2026-03-22": 1510580, "2026-03-23": 459816, "2026-03-24": 454972, "2026-03-25": 514924, "2026-03-27": 630308, "2026-03-29": 1304616, "2026-03-30": 804492, "2026-03-31": 1414204, "2026-04-01": 705718, "2026-04-02": 554073, "2026-04-03": 4958421, "2026-04-04": 1936974, "2026-04-06": 5496647, "2026-04-07": 2663128, "2026-04-08": 2286739, "2026-04-09": 2011425, "2026-04-10": 3706209, "2026-04-11": 2097563, "2026-04-12": 1718171, "2026-04-17": 4594629, "2026-04-18": 3178097, "2026-04-19": 2316951, "2026-04-20": 4310137, "2026-04-21": 1505504, "2026-04-23": 3759522, "2026-04-24": 1690689, "2026-04-25": 1227239, "2026-04-26": 5403320, "2026-04-29": 2306200, "2026-05-01": 2128936, "2026-05-02": 1269656, "2026-05-04": 2604528, "2026-05-05": 899032, "2026-05-06": 613512, "2026-05-07": 1402952, "2026-05-09": 2068032, "2026-05-10": 2453624, "2026-05-11": 450248, "2026-05-13": 1372256, "2026-05-14": 661952, "2026-05-15": 3113624, "2026-05-16": 554080, "2026-05-19": 1091040, "2026-05-21": 3033144, "2026-05-22": 1340440, "2026-05-23": 1802776, "2026-05-24": 1955816, "2026-05-25": 2506728, "2026-05-26": 2580216, "2026-05-28": 2393200, "2026-05-29": 1068128, "2026-05-30": 2836360, "2026-05-31": 3219600, "2026-06-02": 2650428, "2026-06-05": 2998732, "2026-06-06": 864831, "2026-06-07": 4239279, "2026-06-09": 987305, "2026-06-10": 2843522, "2026-06-11": 3139213, "2026-06-12": 3199196, "2026-06-13": 770825, "2026-06-16": 3509341, "2026-06-17": 366971, "2026-06-18": 1656446, "2026-06-19": 1492161, "2026-06-20": 3219007, "2026-06-21": 2312992, "2026-06-22": 1631839, "2026-06-25": 2838165, "2026-06-28": 2401047, "2026-06-30": 3738196, "2026-07-01": 1326972, "2026-07-02": 4415628, "2026-07-04": 3342816, "2026-07-05": 3962328, "2026-07-06": 1785024, "2026-07-08": 1060608, "2026-07-09": 2670900, "2026-07-11": 2597340, "2026-07-12": 1074756, "2026-07-13": 4248324, "2026-07-14": 1031100, "2026-07-15": 1429236, "2026-07-16": 2783604, "2026-07-17": 691584, "2026-07-18": 3728616, "2026-07-19": 1618992, "2026-07-20": 4111836, "2026-07-22": 1215216, "2026-07-23": 1860624, "2026-07-24": 832764, "2026-07-25": 2977032, "2026-07-26": 2106468, "2026-07-27": 4086780, "2026-07-28": 2292228, "2026-07-30": 2414628, "2026-07-31": 2803236, "2026-08-02": 5850525, "2026-08-04": 4047275, "2026-08-06": 8084750, "2026-08-09": 4721100, "2026-08-10": 4843275, "2026-08-12": 7602025, "2026-08-13": 6567325, "2026-08-14": 6368600, "2026-08-15": 9396900, "2026-08-16": 3357750, "2026-08-17": 9696650, "2026-08-20": 4395725, "2026-08-21": 8347000, "2026-08-24": 2761525, "2026-08-26": 9368900, "2026-08-28": 6459475, "2026-08-29": 2343325, "2026-08-30": 8527850, "2026-09-01": 5396550, "2026-09-02": 1936815, "2026-09-04": 4392585, "2026-09-05": 4341375, "2026-09-07": 3942885, "2026-09-08": 4142670, "2026-09-09": 3988140, "2026-09-13": 2308290, "2026-09-14": 3263475, "2026-09-15": 1154640, "2026-09-16": 2241705, "2026-09-17": 4089825, "2026-09-19": 5387625, "2026-09-20": 3211485, "2026-09-22": 2980980, "2026-09-23": 2018295, "2026-09-24": 5435370, "2026-09-25": 6305790, "2026-09-26": 1463565, "2026-09-27": 3981945, "2026-09-28": 1763970, "2026-09-29": 4035420, "2026-09-30": 2824395, "2026-10-01": 2053377, "2026-10-02": 2318895, "2026-10-04": 2240208, "2026-10-05": 3188826, "2026-10-07": 1277991, "2026-10-08": 1167120, "2026-10-09": 1830069, "2026-10-10": 868824, "2026-10-11": 788625, "2026-10-13": 1006839, "2026-10-15": 2305395, "2026-10-16": 2791629, "2026-10-18": 568089, "2026-10-19": 1092735, "2026-10-20": 2732742, "2026-10-22": 2714922, "2026-10-23": 2437110, "2026-10-24": 2935422, "2026-10-25": 2302758, "2026-10-26": 1853379, "2026-10-27": 2490156, "2026-10-28": 1305855, "2026-10-29": 1113534, "2026-10-30": 1546812, "2026-11-01": 5717268, "2026-11-02": 4901472, "2026-11-04": 1920528, "2026-11-06": 2536578, "2026-11-07": 1693170, "2026-11-08": 1902618, "2026-11-09": 1810440, "2026-11-10": 4375638, "2026-11-11": 3279564, "2026-11-13": 5452092, "2026-11-14": 5175936, "2026-11-17": 3210354, "2026-11-20": 4712112, "2026-11-21": 3798648, "2026-11-23": 4027788, "2026-11-24": 1341936, "2026-11-26": 1988640, "2026-11-27": 5959656, "2026-11-28": 4713930, "2026-11-29": 3125538, "2026-11-30": 4848804, "2026-12-01": 621572, "2026-12-04": 1053731, "2026-12-05": 900417, "2026-12-06": 1683864, "2026-12-08": 491477, "2026-12-11": 2123142, "2026-12-12": 2187500, "2026-12-13": 3050299, "2026-12-14": 2080750, "2026-12-16": 1482922, "2026-12-17": 2230466, "2026-12-18": 806344, "2026-12-19": 787675, "2026-12-20": 2177805, "2026-12-21": 2307501}, "hours": [36133442, 24656845, 13314075, 4029170, 2838848, 2161023, 7947, 478668, 2156896, 6011365, 9624318, 30167027, 33101878, 49750267, 45632269, 42737088, 39821556, 31943171, 28229783, 28205081, 42720812, 42884647, 52430405, 49668119], "tools": [{"name": "Codex", "tokens": 283372261, "events": 1108}, {"name": "Claude Code", "tokens": 198022627, "events": 786}, {"name": "Pi", "tokens": 66292339, "events": 245}, {"name": "OpenCode", "tokens": 44315087, "events": 162}, {"name": "Hermes", "tokens": 14266967, "events": 70}, {"name": "Antigravity", "tokens": 12435419, "events": 49}], "credits": [], "machine": "虚构样例", "demo": true, "share": false, "story": {"name": "阿澈", "title": "把星空\n装进口袋", "intro": "年初，你只想知道阳台上最亮的那颗星叫什么。到了冬天，爸爸已经会用你写的小程序，自己找木星了。", "letter": "阿澈，你还记得那张差点被当成废片的照片吗？\n\n一月的白点，十二月有了名字和位置。你花了好几晚算天体坐标，最后爸爸给出的定位却简单得多。晾衣杆，往右一点。\n\n明年再加一颗星之前，先和他去阳台站一会儿吧。", "memories": [{"date": "2026-01-17", "title": "窗框里的那颗星", "body": "你传来一张几乎全黑的照片。远处一排路灯，左上角有一个白点。光凭照片认不出它，我们补上时间和方位，做了第一张只画三颗星的星图。"}, {"date": "2026-04-09", "title": "爸爸没找到放大键", "body": "你把第一版拿给爸爸试。他一直用两根手指去捏屏幕。那天我们删了角落里那两个小小的加减号，把双指缩放接了进去。"}, {"date": "2026-08-12", "title": "山上没有信号", "body": "为了看流星雨，你提前下好了地图，却忘了星表。回城后的第一个改动，是让整片夏季夜空都能离线打开。"}, {"date": "2026-12-05", "title": "一条六秒的语音", "body": "爸爸发来语音，说木星就在晾衣杆右边。你把这件事记在了更新日志里。那一版，只有这一行。"}]}, "title": "AI Token Wrapped", "comparison": null, "scenarios": [], "warnings": []}</script>
+<script>"use strict";
+
+// Print a unique sleeve locally. One sampled point of the far ridge per month.
+// All of the randomness is seeded by aggregate values, never by personal text.
+function pressSleeve(canvas, data) {
+  let seed = 2166136261;
+  for (const c of [data.year, ...data.months, data.total].join("/"))
+    seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
+  function rand() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const w = (canvas.width = canvas.height = 1280);
+  const g = canvas.getContext("2d", { willReadFrequently: true });
+  const cream = "#fff3d4",
+    ink = "#101626";
+  const max = Math.max(1, ...data.months);
+  const levels = data.months.map((n) => Math.sqrt((n || 0) / max));
+  const peak = levels.indexOf(1);
+  const sunset = [
+    ["#151932", "#34497d", "#879bc0", "#ffe6c5", "#ff593b"],
+    ["#0b2536", "#125c73", "#7fb1bb", "#ffebc8", "#ff562f"],
+    ["#201930", "#64587c", "#ce9292", "#ffdbad", "#ff4d28"],
+    ["#10142d", "#263e88", "#658dc1", "#ffe3b9", "#ff5024"],
+  ][Math.max(0, peak) % 4];
+  const gradient = (top, bottom, ...colors) => {
+    const grad = g.createLinearGradient(0, top, 0, bottom);
+    colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+    return grad;
+  };
+  function disk(x, y, r, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(x, y, r, 0, 2 * Math.PI);
+    g.fill();
+  }
+  function trail(x, y, X, Y, color, weight = 1) {
+    g.strokeStyle = color;
+    g.lineWidth = weight;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(X, Y);
+    g.stroke();
+  }
+  function star(x, y, r) {
+    g.fillStyle = cream;
+    g.beginPath();
+    g.moveTo(x, y - r);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2,
+        b = Math.cos(a),
+        c = Math.sin(a);
+      g.quadraticCurveTo(x + (b + c) * r * 0.12, y + (c - b) * r * 0.12, x + b * r, y + c * r);
+    }
+    g.fill();
+  }
+  g.fillStyle = gradient(0, 760, ...sunset.slice(0, 4));
+  g.fillRect(0, 0, w, w);
+  for (let i = 0; i < 1120; i++) {
+    const x = rand() * w,
+      y = rand() * 670;
+    g.globalAlpha = (1 - y / 700) * rand();
+    disk(x, y, 0.6 + rand() ** 4 * 2.4, cream);
+  }
+  g.globalAlpha = 1;
+  [
+    [908, 138, 14],
+    [760, 270, 8],
+    [1120, 321, 6],
+    [168, 427, 10],
+    [340, 495, 5],
+  ].forEach((p) => star(...p));
+  for (let i = 0; i < 3; i++) {
+    const x = 525 + rand() * 510,
+      y = 275 + rand() * 210,
+      l = 130 + rand() * 300;
+    const fade = g.createLinearGradient(x, y, x + l, y - l * 0.53);
+    fade.addColorStop(0, "#fff9da");
+    fade.addColorStop(1, "#ffffff00");
+    trail(x, y, x + l, y - l * 0.53, fade, 2.3 - i * 0.57);
+    disk(x, y, 2.6, cream);
+  }
+  const sunX = 733 + Math.max(0, peak) * 16,
+    sunY = 680,
+    sunR = 235;
+  const haze = g.createRadialGradient(sunX, sunY, sunR * 0.85, sunX, sunY, sunR * 2);
+  haze.addColorStop(0, "#ffbb6f80");
+  haze.addColorStop(1, "#ffc18a00");
+  g.fillStyle = haze;
+  g.fillRect(0, 0, w, w);
+  disk(sunX, sunY, sunR, gradient(420, 780, "#ff4622", sunset[4], "#ff9148"));
+  // Stippled, wind-swept bands of cloud.
+  for (let i = 0; i < 38; i++) {
+    let x = rand() * 1800 - 360,
+      y = 520 + rand() * 220;
+    for (let j = 0; j < 14; j++) {
+      g.globalAlpha = rand() * 0.23;
+      g.fillStyle = cream;
+      g.fillRect(x + rand() * 110, y + rand() * 6, rand() * 285, rand() * 3.6);
+    }
+  }
+  g.globalAlpha = 1;
+  function rough(points, amount) {
+    const line = new Float32Array(w + 1);
+    function bridge(l, a, r, b, amp) {
+      if (r - l < 2) {
+        line[l] = a;
+        line[r] = b;
+        return;
+      }
+      const m = (l + r) >> 1,
+        c = (a + b) * 0.5 + amp * (rand() - 0.5);
+      bridge(l, a, m, c, amp * 0.6);
+      bridge(m, c, r, b, amp * 0.6);
+    }
+    for (let i = 1; i < points.length; i++) {
+      const [l, a] = points[i - 1],
+        [r, b] = points[i];
+      bridge(l, a, r, b, amount * ((r - l) / 200) ** 0.68);
+    }
+    return line;
+  }
+  function hills(points, top, base, roughness, light) {
+    const line = rough(points, roughness);
+    const color = gradient(Math.min(...line), 1130, top, base);
+    g.fillStyle = color;
+    for (let x = 0; x < w; x++) g.fillRect(x, Math.floor(line[x]), 1, w - line[x] + 2);
+    if (light) {
+      // Irregular illuminated faces along the skyline.
+      const shifts = rough(
+        [
+          [0, 0],
+          [400, 20],
+          [720, -20],
+          [w, 0],
+        ],
+        44,
+      );
+      for (let x = 2; x < w - 6; x++) {
+        const facing = x < sunX ? 1 : -1,
+          dy = (line[x + 6] - line[x - 2]) * facing;
+        if (dy + rand() * 6 < 4) continue;
+        const h = (rand() ** 2 * 70 + 8) * Math.min(1, dy * 0.12 + 0.25);
+        g.globalAlpha = 0.2 + rand() * 0.6;
+        for (let j = 0; j < h; j += 1) {
+          const a = x + facing * (j * 0.75 + shifts[Math.floor(x * 0.6 + j)] * 0.3),
+            y = line[x] + j + rand() * 3;
+          if (y > line[Math.floor(a)]) {
+            g.fillStyle = light;
+            g.fillRect(a, y, 1 + rand() * 3, 2);
+          }
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    return line;
+  }
+  hills(
+    levels.map((n, i) => [Math.round((w * i) / 11), 813 - 163 * n]),
+    "#edb99a",
+    "#dc7966",
+    45,
+    "#ffdfb5",
+  );
+  hills(
+    [
+      [0, 657],
+      [130, 579],
+      [235, 697],
+      [344, 665],
+      [524, 785],
+      [646, 742],
+      [777, 808],
+      [940, 780],
+      [1125, 683],
+      [1280, 715],
+    ],
+    "#756588",
+    "#eda18e",
+    93,
+    "#ffc597",
+  );
+  hills(
+    [
+      [0, 477],
+      [167, 666],
+      [256, 730],
+      [346, 747],
+      [433, 816],
+      [509, 831],
+      [754, 925],
+      [900, 863],
+      [1100, 751],
+      [1280, 640],
+    ],
+    "#313b67",
+    "#928098",
+    89,
+    "#d09488",
+  );
+  const horizon = 916;
+  g.fillStyle = gradient(horizon, 1160, "#ffd5a4", "#d38477", "#2d3760");
+  g.fillRect(0, horizon, w, 364);
+  for (let i = 0; i < 2300; i++) {
+    let y = rand() * 250;
+    g.fillStyle = rand() > 0.52 ? "#ffead075" : "#31386744";
+    g.fillRect(rand() * w, horizon + y, rand() * 110, rand() * 2.5);
+    if (i % 5 === 0) {
+      g.fillStyle = cream;
+      g.fillRect(sunX + (rand() - 0.5) * (105 + y * 0.4), horizon + y, rand() * 36, rand() * 2.8);
+    }
+  }
+  hills(
+    [
+      [0, 991],
+      [512, 975],
+      [851, 949],
+      [958, 901],
+      [1054, 848],
+      [1142, 830],
+      [1280, 739],
+    ],
+    "#202948",
+    "#525470",
+    53,
+  );
+  const cliff = hills(
+    [
+      [0, 780],
+      [150, 888],
+      [268, 907],
+      [339, 902],
+      [406, 902],
+      [478, 910],
+      [531, 928],
+      [551, 974],
+      [642, 1011],
+      [773, 1086],
+      [938, 1100],
+      [1094, 1146],
+      [1280, 1044],
+    ],
+    "#151c32",
+    "#0d1423",
+    42,
+  );
+  function pine(x, y, h) {
+    g.fillStyle = "#111a2d";
+    g.fillRect(x, y - h, Math.max(1, h * 0.017), h + 5);
+    for (let j = 1; j < 38; j++) {
+      const f = j / 38,
+        a = y - h + h * f,
+        side = j % 2 ? 1 : -1;
+      g.beginPath();
+      g.moveTo(x, a - h * 0.14);
+      g.lineTo(x + side * (0.055 + rand() * 0.2) * h * f, a + h * 0.05);
+      g.lineTo(x, a + h * 0.04);
+      g.fill();
+    }
+  }
+  for (let i = 0; i < 600; i++) {
+    const x = Math.floor(rand() * w);
+    if (x < 280 || x > 560)
+      pine(x, cliff[x] + 6, rand() ** 4 * (x < 280 ? (280 - x) * 0.74 : (x - 560) * 0.2) + 8);
+  }
+  // A figure gives scale to the view.
+  g.save();
+  g.translate(393, cliff[393] + 1);
+  g.scale(1.32, 1.32);
+  trail(0, -17, -5, 1, ink, 5);
+  trail(1, -17, 6, 1, ink, 5);
+  g.fillStyle = ink;
+  g.fillRect(-6, -35, 13, 21);
+  disk(1, -39, 5.8, ink);
+  g.fillStyle = "#ff4e21";
+  g.beginPath();
+  g.moveTo(-6, -34);
+  g.lineTo(6, -34);
+  g.lineTo(11, -14);
+  g.lineTo(-10, -14);
+  g.fill();
+  disk(-7, -26, 5, "#b83121");
+  trail(4, -30, 8, -22, "#ff5f1f", 4);
+  trail(-6, -32, -11, -17, ink, 4);
+  g.restore();
+
+  function label(text, x, y, size, weight = 600, font = "monospace", spacing = 0) {
+    g.font = weight + " " + size + "px " + font;
+    g.fillStyle = cream;
+    for (const c of text) {
+      g.fillText(c, x, y);
+      x += g.measureText(c).width + spacing;
+    }
+  }
+  label(String(data.year), 52, 262, 282, 700, "Arial, sans-serif", -20);
+  label("THE YEAR IN TOKENS", 72, 327, 27, 600, "Arial, sans-serif", 6);
+  label("TW — " + String(data.year).slice(-2) + "    /    33 ⅓ RPM", 65, 1211, 25);
+  // This small printed waveform is also a miniature of the monthly totals.
+  for (let i = 0; i < 72; i++) {
+    const h = 5 + (levels[Math.floor(i / 6)] || 0) * rand() * 68;
+    g.fillRect(909 + i * 4.2, 1197 - h / 2, 2.6, h);
+  }
+  // Simulated ink and paper. Bake these once for the cover and its poster.
+  const pixels = g.getImageData(0, 0, w, w),
+    px = pixels.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const p = i / 4,
+      x = p % w,
+      y = Math.floor(p / w);
+    const dot = Math.sin((x + y) * 1.31) * Math.sin((x - y) * 1.31);
+    const grit = (rand() + rand() - 1) * 40 + dot * 6 + (rand() > 0.996 ? 55 : 0);
+    for (let c = 0; c < 3; c++) px[i + c] += grit;
+  }
+  g.putImageData(pixels, 0, 0);
+}
+
+// A quiet, opt-in generative loop. One chord per month, one note per beat.
+function soundtrack(data) {
+  let context,
+    timer,
+    beat = 0;
+  const levels = data.months.map((v) => (v || 0) / Math.max(1, ...data.months));
+  const notes = [48, 55, 60, 62, 64, 67, 69, 72, 76, 79];
+  function play() {
+    const month = Math.floor(beat / 4) % 12,
+      level = levels[month];
+    if (level || beat % 4 === 0) {
+      const base = Math.round(level * 4);
+      const idx = beat % 4 ? base + [0, 3, 2, 5][beat % 4] : base;
+      const osc = context.createOscillator(),
+        gain = context.createGain(),
+        t = context.currentTime;
+      osc.frequency.value = 440 * Math.pow(2, (notes[idx] - 69) / 12);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.034 + level * 0.025, t + 0.065);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      osc.connect(gain).connect(context.destination);
+      osc.start(t);
+      osc.stop(t + 2.7);
+    }
+    beat++;
+  }
+  return async function toggle(on) {
+    if (!on) {
+      clearInterval(timer);
+      if (context) await context.close();
+      context = null;
+      return;
+    }
+    context = new AudioContext();
+    await context.resume();
+    play();
+    timer = setInterval(play, 520);
+  };
+}
+</script>
+<script>"use strict";
+const $ = (s) => document.querySelector(s);
+const D = JSON.parse($("#aggregate-data").textContent);
+const S = D.story,
+  memories = S.memories || [];
+const esc = (x) =>
+  String(x ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+const fmt = (n) => n.toLocaleString("en-US");
+const compact = (n) =>
+  n >= 1e8 ? (n / 1e8).toFixed(2) + " 亿" : n >= 1e4 ? (n / 1e4).toFixed(2) + " 万" : fmt(n);
+const pct = (n) =>
+  !D.total ? "—" : n > 0 && n / D.total < 0.0001 ? "<0.01%" : ((n / D.total) * 100).toFixed(2) + "%";
+const pad = (n) => String(n).padStart(2, "0");
+const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+const kicker = (title) => `<div class="eyebrow">${icon("spark")} ${esc(title)}</div>`;
+const action = (label, attrs, shape = "arrow") =>
+  `<button class="primary" ${attrs}>${icon(shape)} ${label}</button>`;
+const days = Object.entries(D.days || {});
+const peakDay = days.reduce((a, b) => (!a || a[1] < b[1] ? b : a), null);
+const peakMonth = D.months.indexOf(Math.max(...D.months));
+const peakHour = D.hours?.indexOf(Math.max(...D.hours));
+const topTool = D.tools[0],
+  known = D.months.filter((n) => n > 0).length;
+const year = D.year;
+const source = D.demo ? "虚构样例" : "可量化用量";
+const dateLabel = (d) => `${+d.slice(5, 7)} 月` + (d.length === 10 ? ` ${+d.slice(8)} 日` : "");
+const until = `截至 ${D.through.replaceAll("-", ".")}`;
+const title =
+  S.title || (D.title !== "AI Token Wrapped" ? D.title : D.total ? "这一年，\n我与 AI" : "还未落针");
+const name = S.name ? S.name + " 的" : D.share ? "我的" : "你的";
+const album = $("#sleeve");
+document.title = `${year} · ${title.replace(/\s+/g, " ")} — Token Wrapped`;
+pressSleeve(album, D);
+const artURL = album.toDataURL("image/jpeg", 0.95);
+
+function observation() {
+  if (!D.total) return "所选时段内还没有可量化的记录。日志可能已轮转，或工具只记录了额度。";
+  const length = days.length ? `${days.length} 天` : `${known} 个月`;
+  return `在有记录的 ${length}里，${topTool.name} 的用量占了 ${pct(topTool.tokens)}。${peakMonth + 1} 月留下的 tokens 最多，合计 ${compact(D.months[peakMonth])}。`;
+}
+
+function cover() {
+  const headingSize = title.length > 21 ? "long" : title.length > 12 ? "medium" : "";
+  $("#opening").innerHTML =
+    kicker(`${name} ${year} 年度 AI 唱片`) +
+    `<h1 class="${headingSize}">${esc(title)}<i class="period"></i></h1>
+     <p class="intro-text">${esc(S.intro || observation())}</p>
+     <div class="volume">${D.total ? `<strong>${fmt(D.total)}</strong> <span>tokens</span>` : "暂无可量化用量"}</div>
+     <div class="start">${action("开始回放", 'data-go="1"', "play")}
+       <small>${until}<br>${source} · 含缓存读取</small>
+     </div>`;
+}
+
+function buildMemories() {
+  const section = $("#memories");
+  if (!memories.length) {
+    section.remove();
+    return;
+  }
+  section.innerHTML = `<div class="index">${kicker("LINER NOTES")}
+    <h2>记得那天吗<span class="red">？</span></h2>
+    <div class="memory-list">${memories
+      .map(
+        (m, i) => `
+      <button data-memory="${i}"><time>${m.date.length === 7 ? m.date.slice(5) + " 月" : m.date.slice(5).replace("-", ".")}</time>
+      <span>${esc(m.title)}</span>${icon("play")}</button>`,
+      )
+      .join("")}</div></div>
+    <article class="memory" aria-live="polite"></article>`;
+  const buttons = [...section.querySelectorAll("[data-memory]")];
+  function select(i) {
+    const m = memories[i],
+      daily = m.date.length === 10;
+    const n = daily ? D.days?.[m.date] : D.months[+m.date.slice(5) - 1];
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    const art = $(".memory");
+    art.dataset.tint = i % 4;
+    art.innerHTML = `<div class="print-head"><span>${m.date.replaceAll("-", " . ")}</span><span>${pad(i + 1)} / ${pad(memories.length)}</span></div>
+      <div class="etching" aria-hidden="true"><i style="left:${15 + ((i * 23 + 32) % 66)}%"></i></div>
+      <h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
+      <div class="print-foot">${n ? `${daily ? "当天" : "当月"}全部工具 · ${fmt(n)} tokens` : "来自这段时间的记忆"}
+      ${memories.length > 1 ? `<button id="turn">${i + 1 < memories.length ? "下一段" : "回到开头"} ${icon("arrow")}</button>` : ""}</div>`;
+    if ($("#turn"))
+      $("#turn").onclick = () => {
+        const j = (i + 1) % memories.length;
+        select(j);
+        buttons[j].parentElement.scrollTop = buttons[j].offsetTop - buttons[j].parentElement.offsetTop;
+        $("#turn").focus({ preventScroll: true });
+      };
+  }
+  buttons.forEach((b, i) => (b.onclick = () => select(i)));
+  select(0);
+}
+
+function rhythm() {
+  const section = $("#rhythm");
+  const dayLabel = days.length ? [days.length, "天"] : [known, "个月"];
+  const daily = peakDay
+    ? `${dateLabel(peakDay[0])}是用量最高的一天，所有工具合计 ${fmt(peakDay[1])} tokens。`
+    : "";
+  section.innerHTML = `<div class="index">${kicker("IN THE GROOVE")}
+    <h2>${D.total ? `有记录的<br><span class="red">${dayLabel[0]}</span> ${dayLabel[1]}` : "这一年，<br>尚无记录"}</h2>
+    <p>${D.total ? daily + `${peakMonth + 1} 月占了全年已记录用量的 ${pct(D.months[peakMonth])}。` : observation()}</p>
+    ${D.total && D.hours ? `<p class="subtle">全天各时段里，${pad(peakHour)}:00 到 ${pad(peakHour)}:59 累计的 tokens 最多。</p>` : ""}</div>
+    <div class="graph">
+      <div class="print-head"><span id="chart-unit"></span>${D.hours ? '<div class="switch"><button data-kind="months">月度</button><button data-kind="hours">时段</button></div>' : ""}</div>
+      <div id="bars"></div>
+      <div class="chart-info" aria-live="polite"></div>
+      <div id="dayline"></div>
+      <small>${until} · 空缺仅代表没有可量化记录</small>
+    </div>`;
+  function chart(kind) {
+    const months = kind === "months",
+      arr = D[kind],
+      high = Math.max(1, ...arr);
+    $("#chart-unit").textContent = months ? "TOKENS / MONTH" : "TOKENS / HOUR";
+    document
+      .querySelectorAll("[data-kind]")
+      .forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === kind));
+    const bars = $("#bars");
+    bars.innerHTML = arr
+      .map((v, i) => {
+        const label = months ? `${i + 1} 月` : `${pad(i)}:00 – ${pad(i)}:59`;
+        return `<button data-label="${label}" aria-label="${label} ${v ? fmt(v) + " tokens" : "暂无记录"}">
+        <span class="bar" style="height:${((v || 0) / high) * 100}%"></span>
+        <span class="tick">${months ? pad(i + 1) : i % 4 === 0 ? pad(i) : ""}</span></button>`;
+      })
+      .join("");
+    function pick(i) {
+      [...bars.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+      const val = arr[i],
+        future = months && i + 1 > +D.through.slice(5, 7);
+      $(".chart-info").innerHTML = `<span>${bars.children[i].dataset.label}</span>
+        <b>${val ? fmt(val) + " tokens" : future ? "未到统计期" : "暂无记录"}</b>`;
+      const strip = $("#dayline");
+      strip.innerHTML = "";
+      if (!D.days || !months || !val) return;
+      const month = `${year}-${pad(i + 1)}`;
+      const d = days.filter(([k]) => k.startsWith(month));
+      const count = new Date(year, i + 1, 0).getDate(),
+        high = Math.max(...d.map((item) => item[1]));
+      const summary = `这月有 ${d.length} 天留下记录`;
+      strip.innerHTML = `<div class="strip"></div><small aria-live="polite">${summary}</small>`;
+      for (let j = 1; j <= count; j++) {
+        const key = month + "-" + pad(j),
+          v = D.days[key],
+          cell = document.createElement("button");
+        cell.disabled = !v;
+        const detail = `${j} 日　${v ? fmt(v) + " tokens" : "暂无记录"}`;
+        cell.style.setProperty("--intensity", v ? 0.25 + (0.75 * v) / high : 0);
+        cell.setAttribute("aria-label", detail);
+        cell.onclick =
+          cell.onfocus =
+          cell.onmouseenter =
+            () => {
+              strip.lastElementChild.textContent = detail;
+              [...strip.firstElementChild.children].forEach((el) =>
+                el.classList.toggle("chosen", el === cell),
+              );
+            };
+        strip.firstElementChild.append(cell);
+      }
+    }
+    [...bars.children].forEach((b, j) => (b.onclick = () => pick(j)));
+    pick(Math.max(0, arr.indexOf(high)));
+  }
+  document.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => chart(b.dataset.kind)));
+  chart("months");
+}
+
+function lineup() {
+  const section = $("#tools");
+  if (!topTool) {
+    section.innerHTML = `<div class="index">${kicker("THE LINEUP")}<h2>还没有可排名的工具</h2><p>${observation()}</p></div>
+      <div>${action("查看用量明细", "data-details")}</div>`;
+    return;
+  }
+  const colors = [
+    "#fa5227",
+    "#284884",
+    "#de9f56",
+    "#528781",
+    "#885267",
+    "#494348",
+    "#969236",
+    "#a56e45",
+    "#a74647",
+    "#54789d",
+  ];
+  section.innerHTML = `<div class="turntable"><div class="disc"><div class="label"></div></div></div>
+    <div class="index">${kicker("THE LINEUP")}<h2>年度搭档<span class="red">.</span></h2>
+    <div class="ranks">${D.tools
+      .map(
+        (
+          t,
+          i,
+        ) => `<button style="--color:${colors[i % colors.length]};--width:${(100 * t.tokens) / D.total}%">
+      <small>${pad(i + 1)}</small><b>${esc(t.name)}</b><span class="meter"><i></i></span>
+      <span>${pct(t.tokens)}</span></button>`,
+      )
+      .join("")}</div>
+    <div id="tool-stat" aria-live="polite"></div></div>`;
+  let sum = 0;
+  const stops = D.tools.map((t, i) => {
+    const from = sum;
+    sum += (t.tokens / D.total) * 100;
+    return `${colors[i % colors.length]} ${from}% ${sum}%`;
+  });
+  $(".turntable").style.background = `conic-gradient(${stops.join(",")})`;
+  const ranks = [...section.querySelectorAll(".ranks button")];
+  function select(i) {
+    ranks.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    const t = D.tools[i],
+      label = $(".turntable .label");
+    label.style.backgroundColor = colors[i % colors.length];
+    label.innerHTML = `<span>NO. ${pad(i + 1)}</span><b>${esc(t.name)}</b><span>${pct(t.tokens)}</span>`;
+    $("#tool-stat").textContent =
+      `${t.name} · ${fmt(t.tokens)} tokens${t.events == null ? "" : " · " + fmt(t.events) + " 条非零记录"}`;
+  }
+  ranks.forEach((b, i) => (b.onclick = () => select(i)));
+  select(0);
+}
+
+function ending() {
+  const letter =
+    S.letter ||
+    (D.total
+      ? observation() +
+        `\n\n这张唱片封面上，远处山峰的高低取自你十二个月的用量。打开声音，还能听见这一年里高低起伏的旋律。`
+      : "以后再回来看一看吧。只要工具保存了带时间的用量记录，就可以重新生成你的唱片。");
+  $("#end").innerHTML = `<div class="jacket"><img alt="" src="${artURL}"></div>
+    <div class="index">${kicker("SIDE B  /  " + year)}<h2>${S.letter ? "写给你" : "唱片背面"}<span class="red">.</span></h2>
+      <p class="letter">${esc(letter)}</p>
+      <div class="start">${action("保存海报", "data-poster", "export")}<button id="copy">复制总结</button>
+      <button data-go="0">回到封面</button></div></div>`;
+  $("#copy").onclick = async () => {
+    const summary = `${year} AI Token Wrapped · ${until} · ${D.total ? fmt(D.total) + " tokens（" + source + "，含缓存读取） · 用量第一 " + topTool.name : "暂无可量化记录"}`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      notify("已复制用量摘要");
+    } catch {
+      window.prompt("复制用量摘要", summary);
+    }
+  };
+}
+
+const sheet = $("#sheet"),
+  content = $("#content");
+function showSheet(title, body) {
+  $("#sheet-title").textContent = title;
+  content.innerHTML = body;
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+function details() {
+  const metric = (label, n, share = "") =>
+    `<li><span>${esc(label)}</span><b>${n}</b><span>${share}</span></li>`;
+  const credits = D.credits.map((c) => metric(c.name, fmt(c.amount), "credits")).join("");
+  const other = D.comparison;
+  const estimates = D.scenarios
+    .map(
+      (s) => `<p><b>${esc(s.name)} · ≈ ${fmt(Math.round(s.tokens))} tokens</b><br>
+    ${esc(s.method)} ${s.source ? `<a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>` : ""}</p>`,
+    )
+    .join("");
+  showSheet(
+    "用量明细",
+    `<p>${esc(D.demo ? "虚构样例" : D.machine || "精简分享版")} · ${year}.01.01 至 ${D.through.replaceAll("-", ".")}</p>
+    <h3>${D.total ? fmt(D.total) + " tokens" : "暂无可量化用量"}</h3>
+    <p>${D.total ? `其中 ${fmt(D.cache)} 来自缓存读取，占 ${pct(D.cache)}。` : ""}仅统计能从日志还原的用量。缓存字段因工具而异，不能直接换算为账单或节省的费用。</p>
+    <ol>${D.tools.map((t) => metric(t.name, fmt(t.tokens), pct(t.tokens))).join("")}</ol>
+    ${credits ? `<h4>单独记录的额度</h4><ol>${credits}</ol><p>额度与估算均未计入总量。</p>${estimates}` : ""}
+    ${other ? `<h4>另一台设备 · 独立统计</h4><p>${esc(other.label)} · 截至 ${other.through} · ${fmt(other.total)} tokens。未做跨设备去重，不合并。</p>` : ""}
+    <h4>月度记录</h4><ol>${D.months.map((v, i) => metric(`${i + 1} 月`, v ? fmt(v) : i + 1 > +D.through.slice(5, 7) ? "未到统计期" : "暂无记录", v ? pct(v) : "")).join("")}</ol>
+    <p>缺失的日志、未适配的格式、云端及其他设备的用量都可能造成遗漏。无记录的月份不代表用量为零。部分工具按会话开始时间归属，时段分布无法衡量工时。</p>
+    ${D.warnings?.length ? `<h4>日志检查</h4><p>${D.warnings.map(esc).join("<br>")}<br>扫描范围可能包含其他年份。无法从这些条数推算遗漏的用量。</p>` : ""}
+    <h4>关于这张唱片</h4>
+    <p>远山的轮廓取自月度用量，配色随峰值月份改变。打开声音可听到以每月用量决定音高的旋律。${memories.length ? "文字来自整理后的回忆，旁边的数字是同期所有工具的汇总。" : ""}</p>`,
+  );
+}
+function poster() {
+  const c = document.createElement("canvas"),
+    g = c.getContext("2d");
+  c.width = 1080;
+  c.height = 1440;
+  g.fillStyle = "#f7f3e9";
+  g.fillRect(0, 0, 1080, 1440);
+  function print(text, x, y, font, width = 955, ink = "#191919") {
+    g.fillStyle = ink;
+    g.font = font;
+    g.fillText(text, x, y, width);
+  }
+  print("Token Wrapped", 62, 99, "bold 46px Arial");
+  g.textAlign = "right";
+  print(`${year}   /   ANNUAL MIX`, 1018, 96, "bold 26px monospace");
+  g.textAlign = "left";
+  g.drawImage(album, 62, 144, 956, 956);
+  print(D.total ? fmt(D.total) : "暂无可量化记录", 52, 1238, "bold 116px Arial, sans-serif", 800);
+  print("tokens", 895, 1238, "bold 35px Arial", 123, "#e2441d");
+  print(`${until}   /   ${source}，含缓存读取`, 62, 1310, "30px sans-serif");
+  g.fillRect(62, 1341, 956, 2);
+  print("THE YEAR IN TOKENS", 62, 1395, "bold 25px monospace");
+  g.textAlign = "right";
+  print(
+    topTool ? `NO. 01    ${topTool.name}    ${pct(topTool.tokens)}` : "—",
+    1018,
+    1395,
+    "bold 25px monospace",
+    605,
+  );
+  const src = c.toDataURL("image/png");
+  showSheet(
+    "保存海报",
+    `<img class="poster-image" alt="年度用量海报预览" src="${src}">
+    <p>海报仅展示用量、截止日期和用量最高的工具，不含名字和回忆。</p>
+    <a class="primary" download="Token-Wrapped-${year}.png" href="${src}">${icon("export")} 下载 PNG</a>`,
+  );
+}
+$("#details").onclick = details;
+$("#poster").onclick = poster;
+$("#dismiss").onclick = () => sheet.close();
+sheet.addEventListener("click", (e) => {
+  const r = sheet.getBoundingClientRect();
+  if (
+    e.target === sheet &&
+    (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+  )
+    sheet.close();
+});
+let timeout;
+function notify(text) {
+  $("#status").textContent = text;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => ($("#status").textContent = ""), 2200);
+}
+const music = soundtrack(D);
+$("#audio").onclick = async function () {
+  this.disabled = true;
+  const on = this.getAttribute("aria-pressed") !== "true";
+  try {
+    await music(on);
+    this.setAttribute("aria-pressed", String(on));
+    $("#sound-text").textContent = on ? "声音开" : "声音关";
+    document.body.classList.toggle("playing", on);
+    if (on) notify("正在播放由月度用量生成的旋律");
+  } catch {
+    notify("当前浏览器无法播放声音");
+  } finally {
+    this.disabled = false;
+  }
+};
+
+cover();
+buildMemories();
+rhythm();
+lineup();
+ending();
+const scenes = [...document.querySelectorAll(".scene")];
+let current = 0;
+const tracks = $("#tracks");
+tracks.innerHTML = scenes
+  .map(
+    (s, i) => `<button data-go="${i}">
+  <span>${pad(i + 1)}</span>${esc(s.dataset.name)}</button>`,
+  )
+  .join("");
+function go(i) {
+  if (i < 0 || i >= scenes.length) return;
+  const change = current !== i;
+  const moveFocus = $("#story").contains(document.activeElement);
+  current = i;
+  scenes.forEach((s, j) => {
+    s.hidden = j !== i;
+    tracks.children[j].setAttribute("aria-current", j === i ? "step" : "false");
+  });
+  $("#prev").disabled = i === 0;
+  $("#next").disabled = i === scenes.length - 1;
+  if (change) {
+    window.scrollTo(0, 0);
+    if (moveFocus) $("#story").focus({ preventScroll: true });
+  }
+}
+document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
+document.querySelectorAll("[data-details]").forEach((b) => (b.onclick = details));
+document.querySelectorAll("[data-poster]").forEach((b) => (b.onclick = poster));
+$("#next").onclick = () => go(current + 1);
+$("#prev").onclick = () => go(current - 1);
+document.addEventListener("keydown", (e) => {
+  if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    go(current + (e.key === "ArrowRight" ? 1 : -1));
+  }
+});
+let touch;
+$("#story").addEventListener(
+  "touchstart",
+  (e) => {
+    touch = e.touches.length === 1 ? e.touches[0] : null;
+  },
+  { passive: true },
+);
+$("#story").addEventListener(
+  "touchend",
+  (e) => {
+    if (!touch || sheet.open) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX,
+      dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx > 0 ? -1 : 1));
+    touch = null;
+  },
+  { passive: true },
+);
+go(0);
+</script>
+</body>
+</html>

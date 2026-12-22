@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Token Wrapped"
+  short_description: "把本机的 Token 用量和有据可查的记忆做成一张年度唱片"
+  default_prompt: "用 $ai-token-wrapped 回顾今年本机的 AI 用量，结合我已授权的记忆，生成一份私人离线 HTML。"
