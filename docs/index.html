@@ -367,14 +367,6 @@ header {
   font: 600 2.1cqw var(--mono);
   letter-spacing: 0.05em;
 }
-.playing .album .disc .label {
-  animation: spin 14s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .eyebrow {
   gap: 11px;
   font-size: 14px;
@@ -606,38 +598,6 @@ footer {
   overflow: hidden;
   margin: 12px 0 30px;
   border-bottom: 1px solid #ffefcd77;
-}
-.etching i {
-  position: absolute;
-  bottom: -10%;
-  height: 93%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--sun);
-  transform: translateX(-50%);
-}
-.etching:after,
-.etching:before {
-  content: "";
-  position: absolute;
-  width: 145%;
-  left: -36%;
-  height: 188%;
-  top: 41%;
-  border-radius: 50%;
-  z-index: 2;
-  background: repeating-radial-gradient(
-    ellipse closest-side,
-    var(--print) 0 3px,
-    #ffefcd 3.4px 4px,
-    var(--print) 4.5px 7px
-  );
-  transform: rotate(14deg);
-}
-.etching:after {
-  transform: rotate(-18deg);
-  left: -6%;
-  top: 53%;
 }
 .memory h3 {
   font-size: clamp(23px, 2.6vw, 40px);
@@ -1150,12 +1110,473 @@ dialog:has(.poster-image) #content {
     transform: none;
   }
 }
+/* The playback bar stays reachable on short screens. */
+#story {
+  padding: clamp(24px, 4.4vh, 78px) 0;
+}
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 3.3%;
+  background: var(--paper);
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  min-height: clamp(82px, 11vh, 120px);
+}
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 13px var(--mono);
+}
+#toggle {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  font-size: 16px;
+}
+#toggle:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: white;
+}
+#elapsed,
+#duration {
+  font-variant-numeric: tabular-nums;
+}
+#duration {
+  color: var(--muted);
+}
+#seek {
+  width: 100%;
+  min-width: 40px;
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  margin: 0;
+  background: transparent;
+  height: 36px;
+  color: var(--accent);
+  --rail: linear-gradient(to right, var(--accent) var(--played, 0%), #d6d2c8 var(--played, 0%));
+}
+#seek::-webkit-slider-runnable-track {
+  background: var(--rail);
+  height: 4px;
+  border-radius: 5px;
+}
+#seek::-moz-range-track {
+  background: var(--rail);
+  height: 4px;
+  border-radius: 5px;
+}
+#seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  background: var(--accent);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-top: -4.5px;
+}
+#seek::-moz-range-thumb {
+  border: 0;
+  background: var(--accent);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+#tracks {
+  gap: clamp(20px, 2.7vw, 48px);
+}
+#tracks button {
+  gap: 6px;
+}
+#status:not(:empty) {
+  bottom: 16vh;
+}
+.bar {
+  transform-origin: bottom;
+}
+.meter i {
+  transform-origin: left;
+}
+.memory[data-tint="4"] {
+  --print: #162344;
+  --sun: #fe6140;
+}
+.etching svg {
+  height: 100%;
+  width: 100%;
+  vertical-align: top;
+  fill: currentColor;
+  stroke: none;
+}
+.memory:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--sun);
+  transform-origin: left;
+  transform: scaleX(var(--read, 0));
+}
+@media (max-width: 1080px) {
+  .timeline {
+    gap: 9px;
+  }
+  #tracks {
+    gap: 20px;
+  }
+  footer {
+    grid-template-columns: 1fr auto;
+  }
+  .transport {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  footer {
+    grid-template-columns: 100%;
+    gap: 4px;
+    padding: 9px 0 max(6px, env(safe-area-inset-bottom));
+    min-height: 0;
+  }
+  .timeline {
+    gap: 12px;
+  }
+  #toggle {
+    width: 39px;
+    height: 39px;
+  }
+  #tracks {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  #tracks button {
+    gap: 4px;
+    flex-direction: row;
+    min-width: 0;
+    min-height: 35px;
+    height: 35px;
+    align-items: center;
+  }
+  #tracks button[aria-current="step"]:after {
+    height: 2px;
+  }
+  #story {
+    padding: 15px 0 28px;
+  }
+  .album {
+    width: min(92%, 46svh);
+  }
+  .scene,
+  #intro {
+    gap: 23px;
+  }
+  .memory-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .memory-list button {
+    display: block;
+    flex: 0 0 42%;
+    padding: 5px 0;
+    scroll-snap-align: start;
+    min-height: 55px;
+    font-size: 13px;
+  }
+  .memory-list [aria-pressed="true"] {
+    border-color: currentColor;
+  }
+  .memory-list time,
+  .memory-list button span {
+    display: block;
+  }
+  .memory-list button span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .memory-list svg {
+    display: none;
+  }
+  .memory {
+    padding: 22px;
+  }
+  #tools .turntable {
+    width: min(43%, 174px);
+  }
+  #tools .turntable .label {
+    width: 58%;
+  }
+  .ranks button {
+    min-height: 37px;
+    padding: 6px 1px;
+  }
+  #end .jacket img {
+    width: 35%;
+  }
+  #end .start {
+    margin-top: 20px;
+  }
+  #end .letter {
+    line-height: 1.7;
+  }
+  .graph .print-head {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #tracks button {
+    font-size: 12px;
+  }
+  #tracks button span {
+    display: none;
+  }
+  #story {
+    padding: 10px 0 20px;
+  }
+  .intro-text {
+    font-size: 14px;
+  }
+  .memory {
+    padding: 18px;
+  }
+  .etching {
+    height: 66px;
+  }
+}
+
+/* The offline film uses the same data, with type and artwork recut for 16:9. */
+.film,
+.film *,
+.film *:before,
+.film *:after {
+  animation: none !important;
+  transition: none !important;
+}
+.film {
+  overflow: hidden;
+}
+.film:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #131623;
+  opacity: var(--black, 0);
+  z-index: 8;
+  pointer-events: none;
+}
+.film #app {
+  width: 87%;
+  position: relative;
+  height: 100vh;
+}
+.film header {
+  position: absolute;
+  inset: 22px 0 auto;
+  min-height: 50px;
+  z-index: 5;
+}
+.film header .brand {
+  font-size: 22px;
+}
+.film #story {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  max-height: 100vh;
+}
+.film footer,
+.film .actions,
+.film .primary,
+.film #end .start,
+.film .switch,
+.film #turn,
+.film #memories .index {
+  display: none;
+}
+.film #app:after {
+  content: attr(data-track);
+  position: absolute;
+  right: 0;
+  top: 35px;
+  font: 15px var(--mono);
+  white-space: pre;
+  letter-spacing: 0.06em;
+}
+.film #intro .album {
+  width: 100%;
+}
+.film #intro .start small {
+  font-size: 16px;
+}
+.film #intro .start br {
+  display: none;
+}
+.film #intro .start small span:before {
+  content: "   /   ";
+  white-space: pre;
+}
+.film .intro-text,
+.film .index > p {
+  font-size: 22px;
+  line-height: 1.72;
+}
+.film .volume strong {
+  font-size: 53px;
+  letter-spacing: -0.045em;
+  min-width: 8.2ch;
+}
+.film .volume {
+  margin: 28px 0 17px;
+}
+.film .eyebrow {
+  font-size: 18px;
+}
+.film h1 {
+  font-size: 85px;
+}
+.film h1.medium {
+  font-size: 60px;
+}
+.film h1.long {
+  font-size: 42px;
+}
+.film #memories {
+  display: block;
+  width: 96%;
+}
+.film .memory {
+  padding: 0 0 0 51%;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  min-height: 538px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible;
+}
+.film .memory:before,
+.film .memory:after {
+  display: none;
+}
+.film .memory .etching {
+  width: 45%;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: 1;
+  height: auto;
+  background: var(--print);
+  margin: 0;
+  border: 0;
+  color: #fff2cd;
+  box-shadow: 0 18px 23px -17px #18233c55;
+}
+.film .memory .etching:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, #ffffff05 0 1px, #00000005 1px 2px);
+}
+.film .memory h3 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-size: 52px;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.film .memory p {
+  font-size: 25px;
+  line-height: 1.85;
+  margin: 26px 0 38px;
+  color: #40403e;
+}
+.film .print-head {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--rust);
+  margin-bottom: 24px;
+  letter-spacing: 0.1em;
+}
+.film .print-foot {
+  border-top: 1px solid #cdc8ba;
+  color: var(--muted);
+  font: 16px/1.6 var(--mono);
+}
+.film .print-foot:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--accent);
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--read));
+}
+.film .print-foot {
+  position: relative;
+}
+.film .turntable {
+  width: 94%;
+}
+.film .ranks {
+  font-size: 19px;
+}
+.film .ranks button {
+  min-height: 43px;
+}
+.film .ranks button span:last-child {
+  font-size: 17px;
+}
+.film #tool-stat {
+  font-size: 17px;
+}
+.film .jacket img {
+  width: 90%;
+}
+.film #end .letter {
+  font-size: 22px;
+  line-height: 1.72;
+}
+.film #end .index {
+  padding-right: 12px;
+}
+
+.film #end .letter span {
+  display: block;
+  margin-bottom: 1em;
+}
+@media (max-width: 760px) {
+  #bars {
+    height: 140px;
+  }
+  .graph {
+    padding-top: 12px;
+  }
+  #rhythm .subtle {
+    margin-top: 8px;
+  }
+}
 </style>
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.9l13 7.3a1 1 0 0 1 0 1.8l-13 7.3a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .1 5M4 4v6h6" stroke-width="2.5"/></symbol>
   <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
@@ -1187,6 +1608,12 @@ dialog:has(.poster-image) #content {
     <section id="end" class="scene" data-name="尾声" hidden></section>
   </main>
   <footer>
+    <div class="timeline">
+      <button id="toggle" class="round" aria-label="播放"></button>
+      <output id="elapsed" for="seek">0:00</output>
+      <input aria-label="播放进度" type="range" min="0" step="0.01" id="seek">
+      <span id="duration"></span>
+    </div>
     <nav id="tracks" aria-label="曲目"></nav>
     <div class="transport">
       <button class="round back" id="prev" aria-label="上一章"><svg><use href="#arrow"/></svg></button>
@@ -1516,45 +1943,354 @@ function pressSleeve(canvas, data) {
   }
   g.putImageData(pixels, 0, 0);
 }
+</script>
+<script>"use strict";
 
-// A quiet, opt-in generative loop. One chord per month, one note per beat.
-function soundtrack(data) {
-  let context,
-    timer,
-    beat = 0;
-  const levels = data.months.map((v) => (v || 0) / Math.max(1, ...data.months));
-  const notes = [48, 55, 60, 62, 64, 67, 69, 72, 76, 79];
-  function play() {
-    const month = Math.floor(beat / 4) % 12,
-      level = levels[month];
-    if (level || beat % 4 === 0) {
-      const base = Math.round(level * 4);
-      const idx = beat % 4 ? base + [0, 3, 2, 5][beat % 4] : base;
-      const osc = context.createOscillator(),
-        gain = context.createGain(),
-        t = context.currentTime;
-      osc.frequency.value = 440 * Math.pow(2, (notes[idx] - 69) / 12);
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.034 + level * 0.025, t + 0.065);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-      osc.connect(gain).connect(context.destination);
-      osc.start(t);
-      osc.stop(t + 2.7);
+// Twelve bars in D-flat. Each month's volume picks the top note and density.
+// Both offline and live playback use the audio clock. Seeking keeps the tails of
+// notes that straddle the cut, including those that began in the preceding bar.
+function createScore(ctx, months, duration, offset = 0) {
+  const start = ctx.currentTime;
+  const remaining = duration - offset;
+  if (!(remaining > 0)) return { stop() {} };
+  const bus = ctx.createGain();
+  bus.connect(ctx.destination);
+  const volume = bus.gain;
+  const master = 1.7;
+  volume.setValueAtTime(0, start);
+  volume.linearRampToValueAtTime(master, start + Math.min(0.14, remaining / 4));
+  volume.setValueAtTime(master, start + remaining - Math.min(3.2, remaining / 2));
+  volume.linearRampToValueAtTime(0, start + remaining);
+
+  // Synthesize a small sampler once per context. The seed makes the brushes
+  // identical on every replay. Compact mono samples also work on mobile.
+  let seed = 197;
+  function sample(seconds, fn) {
+    const rate = 24000;
+    const buffer = ctx.createBuffer(1, Math.ceil(rate * seconds), rate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; ++i) {
+      const t = i / rate;
+      data[i] = fn(t) * Math.min(1, t * 360, (seconds - t) * 24);
     }
-    beat++;
+    return buffer;
   }
-  return async function toggle(on) {
-    if (!on) {
-      clearInterval(timer);
-      if (context) await context.close();
-      context = null;
-      return;
+  const { sin, exp, PI } = Math;
+  const key = sample(3.5, (t) => {
+    const x = t * 2 * PI * 261.626;
+    return (
+      (1 - exp(-195 * t)) *
+      (exp(-1.72 * t) * (0.72 * sin(x) + 0.28 * sin(1.002 * x)) +
+        exp(-3.6 * t) * (0.29 * sin(2.002 * x) + 0.15 * sin(3.005 * x)) +
+        exp(-11 * t) * 0.11 * sin(5.014 * x))
+    );
+  });
+  const pad = sample(4.5, (t) => {
+    const x = t * 2 * PI * 261.626;
+    return (
+      (1 - exp(-2.8 * t)) *
+      exp(-0.83 * t) *
+      Math.min(1, 4.5 - t) *
+      (sin(x) + 0.38 * sin(1.005 * x) + 0.29 * sin(2.002 * x) + 0.11 * sin(2.991 * x))
+    );
+  });
+  const bass = sample(2.6, (t) => {
+    const x = t * 2 * PI * 65.406;
+    return (1 - exp(-47 * t)) * exp(-1.7 * t) * (sin(x) + 0.36 * sin(2 * x) + 0.11 * sin(3 * x));
+  });
+  const kick = sample(0.36, (t) => sin(2 * PI * (51 * t + 2.2 * (1 - exp(-35 * t)))) * exp(-15 * t));
+  let previous = 0;
+  const brush = sample(0.25, (t) => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    const n = seed / 2147483648 - 1,
+      v = n - previous;
+    previous = n;
+    return v * exp(-31 * t);
+  });
+
+  const sources = [];
+  const lanes = [-0.6, -0.3, 0, 0.28, 0.55].map((pan) => {
+    const lane = ctx.createStereoPanner();
+    lane.pan.value = pan;
+    lane.connect(bus);
+    return lane;
+  });
+  function play(buffer, time, shift, gain, lane = 2) {
+    const rate = 2 ** (shift / 12);
+    const skip = Math.max(0, offset - time) * rate;
+    if (time >= duration || skip >= buffer.duration) return;
+    const note = ctx.createBufferSource(),
+      amp = ctx.createGain();
+    note.buffer = buffer;
+    note.playbackRate.value = rate;
+    amp.gain.value = gain;
+    note.connect(amp).connect(lanes[lane]);
+    note.start(start + Math.max(0, time - offset), skip);
+    note.stop(start + remaining);
+    sources.push(note);
+  }
+
+  const chords = [
+    [37, 53, 56, 60, 63],
+    [32, 51, 56, 60, 65],
+    [34, 53, 56, 61, 65],
+    [30, 53, 58, 61, 68],
+    [37, 53, 56, 60, 65],
+    [36, 51, 56, 60, 63],
+    [34, 53, 56, 61, 65],
+    [30, 53, 58, 61, 68],
+    [39, 54, 58, 61, 65],
+    [34, 53, 56, 61, 65],
+    [32, 51, 56, 61, 63],
+    [37, 53, 56, 61, 65],
+  ];
+  const beat = 0.72,
+    bar = beat * 4;
+  const peak = Math.max(1, ...months);
+  const count = Math.ceil((duration - Math.min(1.2, duration / 2)) / bar);
+  for (let i = Math.max(0, Math.floor((offset - 8) / bar)); i < count; i++) {
+    const month = i % 12,
+      level = Math.sqrt((months[month] || 0) / peak);
+    const last = i === count - 1;
+    const [root, ...chord] = chords[last ? 11 : month];
+    const t = i * bar;
+    const accent = Math.round(level * 3);
+    const phrase = i % 4;
+    const open = i >= 2 && !last;
+    play(bass, t, root - 36, 0.165);
+    for (let j = 0; j < 3; j++) {
+      play(pad, t + j * 0.032, chord[j] - 60, 0.072, [0, 4, 2][j]);
+      play(key, t + j * 0.029, chord[j] - 60, 0.052, [1, 2, 3][j]);
     }
-    context = new AudioContext();
-    await context.resume();
-    play();
-    timer = setInterval(play, 520);
+    function pluck(at, midi, weight) {
+      play(key, t + at * beat, midi - 60, weight, 3);
+      play(key, t + (at + 0.75) * beat, midi - 60, weight * 0.19, 0);
+      play(key, t + (at + 1.5) * beat, midi - 60, weight * 0.072, 4);
+    }
+    pluck(0.1, last ? 73 : chord[accent] + 12, 0.144);
+    if (last) continue;
+    if (level) {
+      pluck(phrase === 2 ? 0.83 : 1.54, chord[(accent + 2) % 4] + (accent < 2 ? 0 : 12), 0.089);
+      if (phrase !== 3) pluck(2.55, chord[1] + 12, 0.107);
+      if (level > 0.52 && phrase % 2 === 0) pluck(3.54, chord[2] + 12, 0.069);
+    }
+    if (open) {
+      play(kick, t, 0, 0.082);
+      play(brush, t + beat, -9, 0.021, 1);
+      play(brush, t + beat * 3, -9, 0.028, 1);
+      if (phrase !== 3) play(kick, t + beat * 2.54, 0, 0.049);
+      if (i >= 4) for (let j = 0; j < 4; j++) play(brush, t + (j + 0.54) * beat, 1, 0.009, 4);
+    }
+  }
+  let stopped = false;
+  return {
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      const now = ctx.currentTime;
+      if (now >= start + remaining) return;
+      if (volume.cancelAndHoldAtTime) volume.cancelAndHoldAtTime(now);
+      else {
+        const value = volume.value;
+        volume.cancelScheduledValues(now);
+        volume.setValueAtTime(value, now);
+      }
+      volume.linearRampToValueAtTime(0, now + 0.035);
+      for (const note of sources) note.stop(now + 0.04);
+    },
   };
+}
+</script>
+<script>"use strict";
+
+// Small animated prints for the sleeve notes. The same scene is framed as a
+// panorama on the interactive card and as a square in the widescreen edition.
+function landscape(index) {
+  const variation = index % 5;
+  const cx = [355, 206, 398, 275, 390][variation];
+  let seed = 51841 + index * 100;
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+  const stars = many(
+    96,
+    () =>
+      `<circle cx="${~~(rand() * 600)}" cy="${~~(rand() * 320)}" r="${(rand() * 1.4 + 0.35).toFixed(1)}" opacity="${(0.18 + rand() * 0.7).toFixed(2)}"/>`,
+  );
+  const glints = many(
+    5,
+    (i) =>
+      `<path transform="translate(${i * 115 + 30} ${70 + ~~(rand() * 190)})" d="M0 -10 Q1 0 9 0 Q1 1 0 10 Q-1 1 -9 0 Q-1 0 0 -10"/>`,
+  );
+  // Thin lines follow different mountain profiles. Each crest drifts independently.
+  function ridge(layer) {
+    const a = variation + layer * 1.73;
+    const row = many(41, (i) => {
+      const x = i * 20 - 95;
+      const y =
+        338 +
+        layer * 42 +
+        (31 * Math.sin(x * 0.01 + a) +
+          17 * Math.cos(x * 0.021 + a) +
+          12 * Math.cos(x * 0.005 + layer)) *
+          (layer === 2 ? 0.6 : 1);
+      return `${i ? "L" : "M"}${x} ${y.toFixed(1)}`;
+    });
+    return `<g class="ridge"><path d="${row}V720H-95Z" fill="var(--print)"/>
+    <g stroke="currentColor" stroke-width="1.1" opacity="${0.55 + layer * 0.16}" fill="none">
+    ${many(layer === 2 ? 31 : 15, (n) => `<path transform="translate(0 ${n * 7})" d="${row}"/>`)}</g></g>`;
+  }
+  const satellite =
+    variation % 2
+      ? `<g transform="rotate(-20 ${cx} 265)"><ellipse rx="168" ry="22" cx="${cx}" cy="265" stroke="currentColor" stroke-width="1.7" fill="none"/></g>`
+      : "";
+  return `<svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" fill="currentColor" stroke="none" aria-hidden="true">
+    <g class="sky">${stars}${glints}</g>
+    <g class="sun">
+      <circle cx="${cx}" cy="283" r="${variation === 4 ? 132 : 99}" fill="var(--sun)"/>
+      ${variation === 2 ? `<circle cx="${cx - 39}" cy="248" r="85" fill="var(--print)"/>` : ""}
+      ${satellite}
+    </g>
+    <path class="comet" d="M0 0l115 -54L2 2Z" fill="currentColor"/>
+    ${ridge(0)}${ridge(1)}${ridge(2)}
+  </svg>`;
+}
+
+function runningOrder(data, letter) {
+  const cues = [];
+  let duration = 0;
+  function add(section, value, seconds) {
+    const length = Math.ceil(seconds);
+    cues.push({ section, value, start: duration, length });
+    duration += length;
+  }
+  // Approximate reading time. English words and long numbers occupy less time
+  // than the same number of CJK characters.
+  const length = (text) => text.replace(/[a-zA-Z0-9.]+/g, "xx").replace(/\s/g, "").length;
+  add("intro", 0, Math.max(8, 2 + length(data.story.intro || "") / 7));
+  (data.story.memories || []).forEach((m, i) =>
+    add("memories", i, Math.max(7, 1.7 + length(m.body) / 7)),
+  );
+  add("rhythm", "months", data.total ? 7 : 4);
+  if (data.total && data.hours) add("rhythm", "hours", 5);
+  for (let i = 0; i < Math.max(1, Math.min(3, data.tools.length)); i++) {
+    add("tools", i, i === 0 ? 5 : 3);
+  }
+  add("end", 0, Math.max(10, length(letter) / 7 + 3));
+  return { cues, duration };
+}
+
+const limit = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n));
+const ease = (n) => 1 - (1 - limit(n)) ** 3;
+
+function movePrint(parent, progress) {
+  const shift = (selector, dx, dy) => {
+    parent
+      .querySelector(selector)
+      .setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+  };
+  shift(".sun", 0, 18 - progress * 47);
+  shift(".sky", -progress * 21, 0);
+  const comet = limit((progress - 0.14) * 2);
+  shift(".comet", 610 - comet * 756, 85 + comet * 345);
+  parent.querySelectorAll(".ridge").forEach((node, i) => {
+    const offset = (i === 1 ? 1 : -1) * (progress - 0.5) * (25 + i * 34);
+    node.setAttribute("transform", `translate(${offset.toFixed(2)} 0)`);
+  });
+}
+
+// Seeks are absolute. They do not depend on wall time, CSS animation timing or
+// frames captured before this one.
+function animateCue(section, cue, time, film, stationary) {
+  const t = limit(time - cue.start, 0, cue.length);
+  const p = t / cue.length;
+  const one = (s) => section.querySelector(s);
+  const entrance = (node, delay = 0.05, dist = 25) => {
+    if (!node) return;
+    const a = stationary && !film ? 1 : ease((t - delay) / 0.9);
+    node.style.opacity = a;
+    node.style.translate = `0 ${dist * (1 - a)}px`;
+  };
+  if (film) {
+    const sameSeries = cue.section === "tools" || cue.section === "rhythm";
+    const idx = order.cues.indexOf(cue);
+    const a =
+      cue.start === 0 || (sameSeries && order.cues[idx - 1]?.section === cue.section)
+        ? 1
+        : ease(t / 0.5);
+    const z =
+      cue.section === "end" || (sameSeries && order.cues[idx + 1]?.section === cue.section)
+        ? 1
+        : ease((cue.length - t) / 0.48);
+    section.style.opacity = a * z;
+    section.style.translate = `0 ${(1 - a) * 16 - (1 - z) * 15}px`;
+    document.body.style.setProperty(
+      "--black",
+      cue.section === "end" ? limit(1 - (cue.length - t) / 1.25) : 0,
+    );
+  }
+  if (cue.section === "intro") {
+    one(".album .disc").style.transform =
+      `translateX(${-33 + 36 * ease(t / 1.75)}%) rotate(${t * 20}deg)`;
+    one(".album").style.transform = `scale(${0.96 + p * 0.055})`;
+    if (film) {
+      entrance(one("h1"), 0.08);
+      entrance(one(".intro-text"), 0.44);
+      entrance(one(".volume"), 0.78);
+      if (one(".volume strong"))
+        one(".volume strong").textContent = fmt(Math.round(D.total * ease((t - 0.8) / 2)));
+    }
+  } else if (cue.section === "memories") {
+    movePrint(section, p);
+    const art = one(".memory");
+    art.style.setProperty("--read", p);
+    entrance(one("h3"), 0, 13);
+    entrance(one(".memory p"), 0.16, 16);
+    if (film) entrance(one(".print-foot"), 0.5, 12);
+  } else if (cue.section === "rhythm") {
+    section.querySelectorAll(".bar").forEach((node, i) => {
+      node.style.transform = `scaleY(${stationary && !film ? 1 : ease((t - i * 0.052) / 0.9)})`;
+    });
+    if (film) entrance(one(".chart-info"), 0.75);
+  } else if (cue.section === "tools" && one(".turntable")) {
+    const t0 = time - order.cues.find((c) => c.section === "tools").start;
+    one(".turntable .disc").style.transform = `rotate(${t0 * 15}deg)`;
+    one(".turntable .label").style.transform = `rotate(${-t0 * 15}deg)`;
+    section.querySelectorAll(".meter i").forEach((node, i) => {
+      node.style.transform = `scaleX(${stationary && !film ? 1 : ease((t0 - i * 0.06) / 1.25)})`;
+    });
+    if (film) entrance(one("#tool-stat"), 0.1);
+  } else if (cue.section === "end") {
+    one(".jacket img").style.transform = `rotate(${-7 + 5 * p}deg) scale(${0.97 + p * 0.06})`;
+    if (film) {
+      entrance(one("h2"));
+      let delay = 0.42;
+      const total = one(".letter").textContent.length || 1;
+      section.querySelectorAll(".letter span").forEach((node) => {
+        entrance(node, delay, 16);
+        delay += (node.textContent.length / total) * (cue.length - 3);
+      });
+    }
+  }
+}
+
+async function offlineScore(data, total) {
+  const rate = 44100;
+  const ctx = new OfflineAudioContext(2, rate * total, rate);
+  createScore(ctx, data.months, total, 0);
+  const buffer = await ctx.startRendering();
+  const left = buffer.getChannelData(0),
+    right = buffer.getChannelData(1);
+  const raw = new Uint8Array(buffer.length * 4);
+  const pcm = new DataView(raw.buffer);
+  for (let i = 0; i < buffer.length; i++) {
+    pcm.setInt16(i * 4, Math.round(limit(left[i], -1, 1) * 32767), true);
+    pcm.setInt16(i * 4 + 2, Math.round(limit(right[i], -1, 1) * 32767), true);
+  }
+  const chunks = [];
+  for (let i = 0; i < raw.length; i += 24576) {
+    chunks.push(btoa(String.fromCharCode(...raw.subarray(i, i + 24576))));
+  }
+  return chunks.join("");
 }
 </script>
 <script>"use strict";
@@ -1608,11 +2344,12 @@ function cover() {
     `<h1 class="${headingSize}">${esc(title)}<i class="period"></i></h1>
      <p class="intro-text">${esc(S.intro || observation())}</p>
      <div class="volume">${D.total ? `<strong>${fmt(D.total)}</strong> <span>tokens</span>` : "暂无可量化用量"}</div>
-     <div class="start">${action("开始回放", 'data-go="1"', "play")}
-       <small>${until}<br>${source} · 含缓存读取</small>
+     <div class="start">${action("播放唱片", 'id="start"', "play")}
+       <small>${until}<br><span>${source}</span> · 含缓存读取</small>
      </div>`;
 }
 
+const views = {};
 function buildMemories() {
   const section = $("#memories");
   if (!memories.length) {
@@ -1636,21 +2373,22 @@ function buildMemories() {
     const n = daily ? D.days?.[m.date] : D.months[+m.date.slice(5) - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
     const art = $(".memory");
-    art.dataset.tint = i % 4;
+    art.dataset.tint = i % 5;
     art.innerHTML = `<div class="print-head"><span>${m.date.replaceAll("-", " . ")}</span><span>${pad(i + 1)} / ${pad(memories.length)}</span></div>
-      <div class="etching" aria-hidden="true"><i style="left:${15 + ((i * 23 + 32) % 66)}%"></i></div>
+      <div class="etching" aria-hidden="true">${landscape(i)}</div>
       <h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
       <div class="print-foot">${n ? `${daily ? "当天" : "当月"}全部工具 · ${fmt(n)} tokens` : "来自这段时间的记忆"}
       ${memories.length > 1 ? `<button id="turn">${i + 1 < memories.length ? "下一段" : "回到开头"} ${icon("arrow")}</button>` : ""}</div>`;
     if ($("#turn"))
       $("#turn").onclick = () => {
         const j = (i + 1) % memories.length;
-        select(j);
+        jumpTo("memories", j);
         buttons[j].parentElement.scrollTop = buttons[j].offsetTop - buttons[j].parentElement.offsetTop;
         $("#turn").focus({ preventScroll: true });
       };
   }
-  buttons.forEach((b, i) => (b.onclick = () => select(i)));
+  views.memory = select;
+  buttons.forEach((b, i) => (b.onclick = () => jumpTo("memories", i)));
   select(0);
 }
 
@@ -1727,6 +2465,7 @@ function rhythm() {
     pick(Math.max(0, arr.indexOf(high)));
   }
   document.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => chart(b.dataset.kind)));
+  views.chart = chart;
   chart("months");
 }
 
@@ -1779,6 +2518,7 @@ function lineup() {
     $("#tool-stat").textContent =
       `${t.name} · ${fmt(t.tokens)} tokens${t.events == null ? "" : " · " + fmt(t.events) + " 条非零记录"}`;
   }
+  views.tool = select;
   ranks.forEach((b, i) => (b.onclick = () => select(i)));
   select(0);
 }
@@ -1811,6 +2551,7 @@ const sheet = $("#sheet"),
 function showSheet(title, body) {
   $("#sheet-title").textContent = title;
   content.innerHTML = body;
+  pauseForDialog();
   sheet.showModal();
   sheet.scrollTop = 0;
 }
@@ -1895,85 +2636,282 @@ function notify(text) {
   clearTimeout(timeout);
   timeout = setTimeout(() => ($("#status").textContent = ""), 2200);
 }
-const music = soundtrack(D);
-$("#audio").onclick = async function () {
-  this.disabled = true;
-  const on = this.getAttribute("aria-pressed") !== "true";
-  try {
-    await music(on);
-    this.setAttribute("aria-pressed", String(on));
-    $("#sound-text").textContent = on ? "声音开" : "声音关";
-    document.body.classList.toggle("playing", on);
-    if (on) notify("正在播放由月度用量生成的旋律");
-  } catch {
-    notify("当前浏览器无法播放声音");
-  } finally {
-    this.disabled = false;
-  }
-};
 
 cover();
 buildMemories();
 rhythm();
 lineup();
 ending();
+
+const film = window.__FILM__ === true;
+const reduced = !film && matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.body.classList.toggle("film", film);
+if (film) {
+  const letter = $(".letter");
+  if (!S.letter && D.total)
+    letter.textContent =
+      observation() +
+      "\n\n" +
+      fmt(D.cache) +
+      " 个 tokens 来自缓存读取，占可量化用量的 " +
+      pct(D.cache) +
+      "。\n\n这张唱片上，远山的起伏记录了你的十二个月。";
+  letter.innerHTML = letter.textContent
+    .split(/\n\s*\n/)
+    .map((line) => "<span>" + esc(line) + "</span>")
+    .join("");
+}
+const order = runningOrder(D, $(".letter").textContent);
 const scenes = [...document.querySelectorAll(".scene")];
-let current = 0;
-const tracks = $("#tracks");
+const tracks = $("#tracks"),
+  seek = $("#seek");
 tracks.innerHTML = scenes
-  .map(
-    (s, i) => `<button data-go="${i}">
-  <span>${pad(i + 1)}</span>${esc(s.dataset.name)}</button>`,
-  )
+  .map((s, i) => `<button data-go="${i}"><span>${pad(i + 1)}</span>${s.dataset.name}</button>`)
   .join("");
-function go(i) {
-  if (i < 0 || i >= scenes.length) return;
-  const change = current !== i;
-  const moveFocus = $("#story").contains(document.activeElement);
-  current = i;
+const clockLabel = (time) => `${Math.floor(time / 60)}:${pad(Math.floor(time % 60))}`;
+$("#duration").textContent = clockLabel(order.duration);
+seek.max = order.duration;
+let active = null,
+  current = 0,
+  position = 0;
+
+function changeCue(cue) {
+  const prev = current;
+  current = scenes.findIndex((s) => s.id === cue.section);
+  const scene = scenes[current];
   scenes.forEach((s, j) => {
-    s.hidden = j !== i;
-    tracks.children[j].setAttribute("aria-current", j === i ? "step" : "false");
+    s.hidden = j !== current;
+    tracks.children[j].setAttribute("aria-current", j === current ? "step" : "false");
   });
-  $("#prev").disabled = i === 0;
-  $("#next").disabled = i === scenes.length - 1;
-  if (change) {
+  $("#prev").disabled = current === 0;
+  $("#next").disabled = current === scenes.length - 1;
+  if (cue.section === "memories") {
+    views.memory(cue.value);
+    const b = scene.querySelector('[aria-pressed="true"]');
+    const list = b.parentElement;
+    if (list.scrollWidth > list.clientWidth) {
+      list.scrollLeft = b.offsetLeft - list.clientWidth * 0.24;
+    }
+    if (
+      b.offsetTop < list.scrollTop ||
+      b.offsetTop + b.offsetHeight > list.scrollTop + list.clientHeight
+    ) {
+      list.scrollTop = b.offsetTop - list.clientHeight * 0.45;
+    }
+  }
+  if (cue.section === "rhythm") views.chart(cue.value);
+  if (cue.section === "tools") views.tool?.(cue.value);
+  if (!film && prev !== current) {
     window.scrollTo(0, 0);
-    if (moveFocus) $("#story").focus({ preventScroll: true });
+    if ($("#story").contains(document.activeElement)) $("#story").focus({ preventScroll: true });
+  }
+  if (film) {
+    document.body.dataset.cue = cue.section;
+    $("#app").dataset.track =
+      `${pad(current + 1)}   /   ${pad(scenes.length)}     ${scene.dataset.name}`;
+    // Keep extended letters and user-provided titles inside the film frame.
+    scene.style.zoom = 1;
+    if (scene.offsetHeight > 660) scene.style.zoom = String(660 / scene.offsetHeight);
+  }
+  active = cue;
+}
+
+function renderAt(time, force = false) {
+  position = limit(time, 0, order.duration);
+  const cue =
+    order.cues.find((c) => position < c.start + c.length) || order.cues[order.cues.length - 1];
+  if (force || cue !== active) changeCue(cue);
+  if (!reduced) animateCue(scenes[current], cue, position, film, !running || dragging);
+  if (film) return;
+  const on = position / order.duration;
+  seek.value = position;
+  seek.style.setProperty("--played", 100 * on + "%");
+  const label = clockLabel(position);
+  if ($("#elapsed").textContent !== label) $("#elapsed").textContent = label;
+  seek.setAttribute("aria-valuetext", label + " / " + clockLabel(order.duration));
+}
+
+let context = null,
+  music = null,
+  sound = false,
+  running = false,
+  frame = 0,
+  anchor = 0;
+let dialogResume = false,
+  tabResume = false,
+  dragging = false;
+
+function syncMusic() {
+  music?.stop();
+  music = null;
+  if (context && running && sound && !dragging) {
+    music = createScore(context, D.months, order.duration, position);
   }
 }
-document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
-document.querySelectorAll("[data-details]").forEach((b) => (b.onclick = details));
-document.querySelectorAll("[data-poster]").forEach((b) => (b.onclick = poster));
-$("#next").onclick = () => go(current + 1);
-$("#prev").onclick = () => go(current - 1);
-document.addEventListener("keydown", (e) => {
-  if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-    e.preventDefault();
-    go(current + (e.key === "ArrowRight" ? 1 : -1));
+function controls() {
+  const end = position >= order.duration;
+  const shape = running ? "pause" : end ? "restart" : "play";
+  $("#toggle").innerHTML = icon(shape);
+  $("#toggle").setAttribute("aria-label", running ? "暂停" : end ? "重新播放" : "播放");
+  $("#start").innerHTML = !sound
+    ? icon("play") + " 有声播放"
+    : running
+      ? icon("arrow") + " 下一章"
+      : icon("play") + " 继续播放";
+  $("#audio").setAttribute("aria-pressed", sound);
+  $("#sound-text").textContent = sound ? "声音开" : "声音关";
+  document.body.classList.toggle("playing", sound && running);
+  document.body.classList.toggle("running", running);
+}
+function tick(now) {
+  if (!running) return;
+  renderAt((now - anchor) / 1000);
+  if (position >= order.duration) {
+    setRunning(false);
+    return;
   }
-});
-let touch;
-$("#story").addEventListener(
-  "touchstart",
-  (e) => {
-    touch = e.touches.length === 1 ? e.touches[0] : null;
-  },
-  { passive: true },
-);
-$("#story").addEventListener(
-  "touchend",
-  (e) => {
-    if (!touch || sheet.open) return;
-    const dx = e.changedTouches[0].clientX - touch.clientX,
-      dy = e.changedTouches[0].clientY - touch.clientY;
-    if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx > 0 ? -1 : 1));
-    touch = null;
-  },
-  { passive: true },
-);
-go(0);
+  frame = requestAnimationFrame(tick);
+}
+function setRunning(value) {
+  cancelAnimationFrame(frame);
+  if (value && position >= order.duration) renderAt(0);
+  running = value;
+  if (!running && !reduced) animateCue(scenes[current], active, position, false, true);
+  anchor = performance.now() - 1000 * position;
+  controls();
+  syncMusic();
+  if (running) frame = requestAnimationFrame(tick);
+}
+function jump(time) {
+  renderAt(time, true);
+  setRunning(running && position < order.duration);
+}
+function jumpTo(section, value) {
+  const cue = order.cues.find((c) => c.section === section && (value == null || c.value === value));
+  if (cue) jump(cue.start);
+}
+function go(i) {
+  if (scenes[i]) jumpTo(scenes[i].id);
+}
+function pauseForDialog() {
+  dialogResume = running;
+  setRunning(false);
+}
+function pauseForInspection() {
+  if (running) setRunning(false);
+}
+async function changeSound(on) {
+  try {
+    if (on) {
+      if (!context) context = new AudioContext();
+      if (context.state !== "running") await context.resume();
+    }
+    sound = on;
+    controls();
+    syncMusic();
+  } catch {
+    sound = false;
+    controls();
+    notify("此浏览器暂时无法播放音乐");
+  }
+}
+
+renderAt(0);
+if (film) {
+  window.wrappedFilm = {
+    duration: order.duration,
+    seek: (t) => renderAt(t),
+    audio: () => offlineScore(D, order.duration),
+  };
+} else {
+  $("#audio").onclick = () => changeSound(!sound);
+  $("#start").onclick = async () => {
+    if (sound && running) {
+      go(1);
+      return;
+    }
+    if (!sound) await changeSound(true);
+    if (!running) setRunning(true);
+  };
+  $("#toggle").onclick = () => setRunning(!running);
+  $("#prev").onclick = () => go(current - 1);
+  $("#next").onclick = () => go(current + 1);
+  document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
+  document.querySelectorAll("[data-details]").forEach((b) => (b.onclick = details));
+  document.querySelectorAll("[data-poster]").forEach((b) => (b.onclick = poster));
+  sheet.addEventListener("close", () => {
+    if (dialogResume && !document.hidden) setRunning(true);
+    dialogResume = false;
+  });
+  // Data inspection holds both the image and score, even on short mobile screens.
+  $("#story").addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest(".graph button,.ranks button")) pauseForInspection();
+    },
+    true,
+  );
+  seek.addEventListener("pointerdown", () => {
+    dragging = true;
+    cancelAnimationFrame(frame);
+    syncMusic();
+  });
+  seek.addEventListener("input", () => {
+    renderAt(+seek.value);
+    if (!dragging) setRunning(running && position < order.duration);
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    setRunning(running && position < order.duration);
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  window.addEventListener("blur", release);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      tabResume = running;
+      setRunning(false);
+    } else if (tabResume && !sheet.open) {
+      tabResume = false;
+      setRunning(true);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.code === "Space" && !e.target.closest("button,a")) {
+      e.preventDefault();
+      if (!e.repeat) setRunning(!running);
+      return;
+    }
+    if (e.target === seek) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      go(current + (e.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+  let touch;
+  $("#story").addEventListener(
+    "touchstart",
+    (e) => {
+      touch = !e.target.closest(".memory-list") && e.touches.length === 1 ? e.touches[0] : null;
+    },
+    { passive: true },
+  );
+  $("#story").addEventListener(
+    "touchend",
+    (e) => {
+      if (!touch || sheet.open) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX,
+        dy = e.changedTouches[0].clientY - touch.clientY;
+      if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx > 0 ? -1 : 1));
+      touch = null;
+    },
+    { passive: true },
+  );
+  setRunning(!reduced && !document.hidden);
+  tabResume = !reduced && document.hidden;
+}
 </script>
 </body>
 </html>

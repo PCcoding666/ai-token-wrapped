@@ -13,6 +13,8 @@
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.9l13 7.3a1 1 0 0 1 0 1.8l-13 7.3a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .1 5M4 4v6h6" stroke-width="2.5"/></symbol>
   <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
@@ -44,6 +46,12 @@
     <section id="end" class="scene" data-name="尾声" hidden></section>
   </main>
   <footer>
+    <div class="timeline">
+      <button id="toggle" class="round" aria-label="播放"></button>
+      <output id="elapsed" for="seek">0:00</output>
+      <input aria-label="播放进度" type="range" min="0" step="0.01" id="seek">
+      <span id="duration"></span>
+    </div>
     <nav id="tracks" aria-label="曲目"></nav>
     <div class="transport">
       <button class="round back" id="prev" aria-label="上一章"><svg><use href="#arrow"/></svg></button>
@@ -59,6 +67,8 @@
 <noscript>开启 JavaScript 即可在本地查看这份年度回顾。</noscript>
 <script type="application/json" id="aggregate-data">__DATA__</script>
 <script>/*__ART__*/</script>
+<script>/*__SCORE__*/</script>
+<script>/*__MOTION__*/</script>
 <script>/*__JS__*/</script>
 </body>
 </html>

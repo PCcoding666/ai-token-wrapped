@@ -37,6 +37,11 @@ def smoke(browser, width, height):
     expect(page.locator("#audio")).to_have_attribute("aria-pressed", "true")
     page.locator("#audio").click()
     expect(page.locator("#audio")).to_have_attribute("aria-pressed", "false")
+    # Reduced motion holds the first frame until explicit playback.
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "播放")
+    page.locator("#intro .primary").click()
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "暂停")
+    expect(page.locator("#audio")).to_have_attribute("aria-pressed", "true")
     page.locator("#intro .primary").click()
     check_scene("#memories")
     page.locator("#turn").click()
@@ -55,6 +60,7 @@ def smoke(browser, width, height):
     check_scene("#tools")
     page.locator(".ranks button").nth(1).click()
     expect(page.locator("#tool-stat")).to_contain_text("Claude Code")
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "播放")
     page.locator("#details").click()
     expect(page.locator("#sheet")).to_contain_text("虚构样例")
     page.keyboard.press("Escape")
@@ -76,9 +82,58 @@ def smoke(browser, width, height):
     print(f"PASS {width} × {height}")
 
 
+def playback(browser):
+    page = browser.new_page(offline=True, reduced_motion="no-preference")
+    page.set_default_timeout(4500)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto((ROOT / "docs/index.html").as_uri())
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "暂停")
+    expect(page.locator("#audio")).to_have_attribute("aria-pressed", "false")
+    expect(page.locator("#elapsed")).not_to_have_text("0:00")
+    page.locator("#details").click()
+    t = page.locator("#seek").input_value()
+    page.wait_for_timeout(200)
+    assert page.locator("#seek").input_value() == t
+    page.keyboard.press("Escape")
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "暂停")
+    page.locator("#toggle").click()
+    slider = page.locator("#seek")
+    box = slider.bounding_box()
+    y = box["y"] + box["height"] / 2
+    page.mouse.move(box["x"] + 2, y)
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] * 0.32, y, steps=8)
+    page.mouse.up()
+    assert (
+        abs(float(slider.input_value()) / float(slider.get_attribute("max")) - 0.32)
+        < 0.04
+    )
+    expect(page.locator("#memories")).to_be_visible()
+    assert page.locator(".memory p").evaluate("el=>getComputedStyle(el).opacity") == "1"
+    page.locator("#toggle").click()
+    page.wait_for_timeout(200)
+    # Seek to the tail of a memory and let the real clock advance it.
+    page.evaluate(
+        "() => {const s=document.getElementById('seek'); s.value=order.cues[2].start-.55;s.dispatchEvent(new Event('input'))}"
+    )
+    expect(page.locator(".memory h3")).to_have_text("窗框里的那颗星")
+    expect(page.locator(".memory h3")).to_have_text("爸爸没找到放大键")
+    page.evaluate(
+        "() => {const s=document.getElementById('seek'); s.value=Number(s.max)-.3;s.dispatchEvent(new Event('input'))}"
+    )
+    expect(page.locator("#toggle")).to_have_attribute("aria-label", "重新播放")
+    page.locator("#toggle").click()
+    expect(page.locator("#intro")).to_be_visible()
+    assert not errors, errors
+    page.close()
+    print("PASS automatic playback, pause, scrub, resume and replay")
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
         for viewport in ((1440, 900), (390, 844), (320, 640)):
             smoke(browser, *viewport)
+        playback(browser)
         browser.close()

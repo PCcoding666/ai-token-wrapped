@@ -227,9 +227,15 @@ class Renderer(unittest.TestCase):
         self.assertEqual(output.read_text(encoding="utf-8"), "更新")
 
     def test_raw_text_injection_and_placeholder_literals(self):
-        for filename in ("wrapped.css", "art.js", "wrapped.js"):
+        for filename in (
+            "wrapped.css",
+            "art.js",
+            "score.js",
+            "motion.js",
+            "wrapped.js",
+        ):
             (self.root / filename).write_text(filename, encoding="utf-8")
-        template = '<script type="application/json">__DATA__</script>/*__CSS__*//*__ART__*//*__JS__*/'
+        template = '<script type="application/json">__DATA__</script>/*__CSS__*//*__ART__*//*__SCORE__*//*__MOTION__*//*__JS__*/'
         (self.root / "wrapped.html").write_text(template, encoding="utf-8")
         payload = (
             "</script><script>alert(1)</script>&\u2028\u2029/*__ART__*/__DATA__\\1"
@@ -237,7 +243,7 @@ class Renderer(unittest.TestCase):
         with patch.object(renderer, "ASSETS", self.root):
             html = renderer.render({"title": payload})
         self.assertEqual(html.count("</script>"), 1)
-        self.assertTrue(html.endswith("wrapped.cssart.jswrapped.js"))
+        self.assertTrue(html.endswith("wrapped.cssart.jsscore.jsmotion.jswrapped.js"))
         raw_json = html.split(">", 1)[1].split("</script>", 1)[0]
         self.assertFalse(set("<>&\u2028\u2029").intersection(raw_json))
         self.assertEqual(json.loads(raw_json)["title"], payload)

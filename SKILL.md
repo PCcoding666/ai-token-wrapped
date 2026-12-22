@@ -1,6 +1,6 @@
 ---
 name: ai-token-wrapped
-description: Create a personal, offline HTML year in review from local AI token ledgers and authorized memories. Use for an AI Token Wrapped, 年度 AI 唱片, Token 年报, 用量审计, tool or month breakdown, or separate credits estimates.
+description: Create a personal, autoplaying offline HTML year in review or a music-backed MP4 from local AI token ledgers and authorized memories. Use for an AI Token Wrapped, 年度 AI 唱片, Token 年报, 用量审计, tool or month breakdown, or separate credits estimates.
 ---
 
 # AI Token Wrapped
@@ -48,6 +48,19 @@ python3 scripts/render_wrapped.py "$OUT/audit.json" --share --out "$OUT/Share.ht
 Check the generated file, totals, chapter names, highest tool and month against the aggregate. If a browser is available, open it locally and test memory navigation, statistics and poster preview. Verify that any reduced file actually omits personal text and fine-grained times in its embedded data. Share mode still discloses precise usage, tool names, monthly totals, cache volume and cutoff. Check custom tool labels. The private HTML embeds the story in readable text.
 
 Give a direct link to the finished HTML and a short observation unique to this year. State the cutoff and real gaps. Distinguish memory from usage attribution. Never publish or upload personal data without a separate explicit request.
+
+The interactive edition starts muted and advances automatically except under reduced motion. Sound is opt-in. Pause or seek with the bottom player. Opening details holds playback. Selecting a graph pauses for inspection.
+
+## 4. Video on request
+
+Use the same reviewed inputs for a local 16:9 MP4. Check for Python Playwright, Chromium or Chrome, and FFmpeg with libx264 and AAC. HTML only requires the standard library. The exporter renders local frames with interactive controls removed and synthesizes its score offline.
+
+```sh
+python3 scripts/export_video.py "$OUT/audit.json" --story "$OUT/story.json" --out "$OUT/Token-Wrapped.mp4"
+python3 scripts/export_video.py "$OUT/audit.json" --share --out "$OUT/Share.mp4"
+```
+
+Generate the requested edition only. Omit `--story` for data only. Use `--channel chrome` with installed Google Chrome, `--silent` for no music, `--jobs 1` on constrained machines, or `--width 1280` for 720p. Default is 1080p, 24 fps, stereo music and no narration. Verify dimensions, duration and tracks with ffprobe and inspect representative frames. Keep the private MP4 local just like its HTML counterpart.
 
 ## Synthetic demo only
 

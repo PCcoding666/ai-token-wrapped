@@ -49,11 +49,12 @@ function cover() {
     `<h1 class="${headingSize}">${esc(title)}<i class="period"></i></h1>
      <p class="intro-text">${esc(S.intro || observation())}</p>
      <div class="volume">${D.total ? `<strong>${fmt(D.total)}</strong> <span>tokens</span>` : "暂无可量化用量"}</div>
-     <div class="start">${action("开始回放", 'data-go="1"', "play")}
-       <small>${until}<br>${source} · 含缓存读取</small>
+     <div class="start">${action("播放唱片", 'id="start"', "play")}
+       <small>${until}<br><span>${source}</span> · 含缓存读取</small>
      </div>`;
 }
 
+const views = {};
 function buildMemories() {
   const section = $("#memories");
   if (!memories.length) {
@@ -77,21 +78,22 @@ function buildMemories() {
     const n = daily ? D.days?.[m.date] : D.months[+m.date.slice(5) - 1];
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === i));
     const art = $(".memory");
-    art.dataset.tint = i % 4;
+    art.dataset.tint = i % 5;
     art.innerHTML = `<div class="print-head"><span>${m.date.replaceAll("-", " . ")}</span><span>${pad(i + 1)} / ${pad(memories.length)}</span></div>
-      <div class="etching" aria-hidden="true"><i style="left:${15 + ((i * 23 + 32) % 66)}%"></i></div>
+      <div class="etching" aria-hidden="true">${landscape(i)}</div>
       <h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
       <div class="print-foot">${n ? `${daily ? "当天" : "当月"}全部工具 · ${fmt(n)} tokens` : "来自这段时间的记忆"}
       ${memories.length > 1 ? `<button id="turn">${i + 1 < memories.length ? "下一段" : "回到开头"} ${icon("arrow")}</button>` : ""}</div>`;
     if ($("#turn"))
       $("#turn").onclick = () => {
         const j = (i + 1) % memories.length;
-        select(j);
+        jumpTo("memories", j);
         buttons[j].parentElement.scrollTop = buttons[j].offsetTop - buttons[j].parentElement.offsetTop;
         $("#turn").focus({ preventScroll: true });
       };
   }
-  buttons.forEach((b, i) => (b.onclick = () => select(i)));
+  views.memory = select;
+  buttons.forEach((b, i) => (b.onclick = () => jumpTo("memories", i)));
   select(0);
 }
 
@@ -168,6 +170,7 @@ function rhythm() {
     pick(Math.max(0, arr.indexOf(high)));
   }
   document.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => chart(b.dataset.kind)));
+  views.chart = chart;
   chart("months");
 }
 
@@ -220,6 +223,7 @@ function lineup() {
     $("#tool-stat").textContent =
       `${t.name} · ${fmt(t.tokens)} tokens${t.events == null ? "" : " · " + fmt(t.events) + " 条非零记录"}`;
   }
+  views.tool = select;
   ranks.forEach((b, i) => (b.onclick = () => select(i)));
   select(0);
 }
@@ -252,6 +256,7 @@ const sheet = $("#sheet"),
 function showSheet(title, body) {
   $("#sheet-title").textContent = title;
   content.innerHTML = body;
+  pauseForDialog();
   sheet.showModal();
   sheet.scrollTop = 0;
 }
@@ -336,82 +341,279 @@ function notify(text) {
   clearTimeout(timeout);
   timeout = setTimeout(() => ($("#status").textContent = ""), 2200);
 }
-const music = soundtrack(D);
-$("#audio").onclick = async function () {
-  this.disabled = true;
-  const on = this.getAttribute("aria-pressed") !== "true";
-  try {
-    await music(on);
-    this.setAttribute("aria-pressed", String(on));
-    $("#sound-text").textContent = on ? "声音开" : "声音关";
-    document.body.classList.toggle("playing", on);
-    if (on) notify("正在播放由月度用量生成的旋律");
-  } catch {
-    notify("当前浏览器无法播放声音");
-  } finally {
-    this.disabled = false;
-  }
-};
 
 cover();
 buildMemories();
 rhythm();
 lineup();
 ending();
+
+const film = window.__FILM__ === true;
+const reduced = !film && matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.body.classList.toggle("film", film);
+if (film) {
+  const letter = $(".letter");
+  if (!S.letter && D.total)
+    letter.textContent =
+      observation() +
+      "\n\n" +
+      fmt(D.cache) +
+      " 个 tokens 来自缓存读取，占可量化用量的 " +
+      pct(D.cache) +
+      "。\n\n这张唱片上，远山的起伏记录了你的十二个月。";
+  letter.innerHTML = letter.textContent
+    .split(/\n\s*\n/)
+    .map((line) => "<span>" + esc(line) + "</span>")
+    .join("");
+}
+const order = runningOrder(D, $(".letter").textContent);
 const scenes = [...document.querySelectorAll(".scene")];
-let current = 0;
-const tracks = $("#tracks");
+const tracks = $("#tracks"),
+  seek = $("#seek");
 tracks.innerHTML = scenes
-  .map(
-    (s, i) => `<button data-go="${i}">
-  <span>${pad(i + 1)}</span>${esc(s.dataset.name)}</button>`,
-  )
+  .map((s, i) => `<button data-go="${i}"><span>${pad(i + 1)}</span>${s.dataset.name}</button>`)
   .join("");
-function go(i) {
-  if (i < 0 || i >= scenes.length) return;
-  const change = current !== i;
-  const moveFocus = $("#story").contains(document.activeElement);
-  current = i;
+const clockLabel = (time) => `${Math.floor(time / 60)}:${pad(Math.floor(time % 60))}`;
+$("#duration").textContent = clockLabel(order.duration);
+seek.max = order.duration;
+let active = null,
+  current = 0,
+  position = 0;
+
+function changeCue(cue) {
+  const prev = current;
+  current = scenes.findIndex((s) => s.id === cue.section);
+  const scene = scenes[current];
   scenes.forEach((s, j) => {
-    s.hidden = j !== i;
-    tracks.children[j].setAttribute("aria-current", j === i ? "step" : "false");
+    s.hidden = j !== current;
+    tracks.children[j].setAttribute("aria-current", j === current ? "step" : "false");
   });
-  $("#prev").disabled = i === 0;
-  $("#next").disabled = i === scenes.length - 1;
-  if (change) {
+  $("#prev").disabled = current === 0;
+  $("#next").disabled = current === scenes.length - 1;
+  if (cue.section === "memories") {
+    views.memory(cue.value);
+    const b = scene.querySelector('[aria-pressed="true"]');
+    const list = b.parentElement;
+    if (list.scrollWidth > list.clientWidth) {
+      list.scrollLeft = b.offsetLeft - list.clientWidth * 0.24;
+    }
+    if (
+      b.offsetTop < list.scrollTop ||
+      b.offsetTop + b.offsetHeight > list.scrollTop + list.clientHeight
+    ) {
+      list.scrollTop = b.offsetTop - list.clientHeight * 0.45;
+    }
+  }
+  if (cue.section === "rhythm") views.chart(cue.value);
+  if (cue.section === "tools") views.tool?.(cue.value);
+  if (!film && prev !== current) {
     window.scrollTo(0, 0);
-    if (moveFocus) $("#story").focus({ preventScroll: true });
+    if ($("#story").contains(document.activeElement)) $("#story").focus({ preventScroll: true });
+  }
+  if (film) {
+    document.body.dataset.cue = cue.section;
+    $("#app").dataset.track =
+      `${pad(current + 1)}   /   ${pad(scenes.length)}     ${scene.dataset.name}`;
+    // Keep extended letters and user-provided titles inside the film frame.
+    scene.style.zoom = 1;
+    if (scene.offsetHeight > 660) scene.style.zoom = String(660 / scene.offsetHeight);
+  }
+  active = cue;
+}
+
+function renderAt(time, force = false) {
+  position = limit(time, 0, order.duration);
+  const cue =
+    order.cues.find((c) => position < c.start + c.length) || order.cues[order.cues.length - 1];
+  if (force || cue !== active) changeCue(cue);
+  if (!reduced) animateCue(scenes[current], cue, position, film, !running || dragging);
+  if (film) return;
+  const on = position / order.duration;
+  seek.value = position;
+  seek.style.setProperty("--played", 100 * on + "%");
+  const label = clockLabel(position);
+  if ($("#elapsed").textContent !== label) $("#elapsed").textContent = label;
+  seek.setAttribute("aria-valuetext", label + " / " + clockLabel(order.duration));
+}
+
+let context = null,
+  music = null,
+  sound = false,
+  running = false,
+  frame = 0,
+  anchor = 0;
+let dialogResume = false,
+  tabResume = false,
+  dragging = false;
+
+function syncMusic() {
+  music?.stop();
+  music = null;
+  if (context && running && sound && !dragging) {
+    music = createScore(context, D.months, order.duration, position);
   }
 }
-document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
-document.querySelectorAll("[data-details]").forEach((b) => (b.onclick = details));
-document.querySelectorAll("[data-poster]").forEach((b) => (b.onclick = poster));
-$("#next").onclick = () => go(current + 1);
-$("#prev").onclick = () => go(current - 1);
-document.addEventListener("keydown", (e) => {
-  if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-    e.preventDefault();
-    go(current + (e.key === "ArrowRight" ? 1 : -1));
+function controls() {
+  const end = position >= order.duration;
+  const shape = running ? "pause" : end ? "restart" : "play";
+  $("#toggle").innerHTML = icon(shape);
+  $("#toggle").setAttribute("aria-label", running ? "暂停" : end ? "重新播放" : "播放");
+  $("#start").innerHTML = !sound
+    ? icon("play") + " 有声播放"
+    : running
+      ? icon("arrow") + " 下一章"
+      : icon("play") + " 继续播放";
+  $("#audio").setAttribute("aria-pressed", sound);
+  $("#sound-text").textContent = sound ? "声音开" : "声音关";
+  document.body.classList.toggle("playing", sound && running);
+  document.body.classList.toggle("running", running);
+}
+function tick(now) {
+  if (!running) return;
+  renderAt((now - anchor) / 1000);
+  if (position >= order.duration) {
+    setRunning(false);
+    return;
   }
-});
-let touch;
-$("#story").addEventListener(
-  "touchstart",
-  (e) => {
-    touch = e.touches.length === 1 ? e.touches[0] : null;
-  },
-  { passive: true },
-);
-$("#story").addEventListener(
-  "touchend",
-  (e) => {
-    if (!touch || sheet.open) return;
-    const dx = e.changedTouches[0].clientX - touch.clientX,
-      dy = e.changedTouches[0].clientY - touch.clientY;
-    if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx > 0 ? -1 : 1));
-    touch = null;
-  },
-  { passive: true },
-);
-go(0);
+  frame = requestAnimationFrame(tick);
+}
+function setRunning(value) {
+  cancelAnimationFrame(frame);
+  if (value && position >= order.duration) renderAt(0);
+  running = value;
+  if (!running && !reduced) animateCue(scenes[current], active, position, false, true);
+  anchor = performance.now() - 1000 * position;
+  controls();
+  syncMusic();
+  if (running) frame = requestAnimationFrame(tick);
+}
+function jump(time) {
+  renderAt(time, true);
+  setRunning(running && position < order.duration);
+}
+function jumpTo(section, value) {
+  const cue = order.cues.find((c) => c.section === section && (value == null || c.value === value));
+  if (cue) jump(cue.start);
+}
+function go(i) {
+  if (scenes[i]) jumpTo(scenes[i].id);
+}
+function pauseForDialog() {
+  dialogResume = running;
+  setRunning(false);
+}
+function pauseForInspection() {
+  if (running) setRunning(false);
+}
+async function changeSound(on) {
+  try {
+    if (on) {
+      if (!context) context = new AudioContext();
+      if (context.state !== "running") await context.resume();
+    }
+    sound = on;
+    controls();
+    syncMusic();
+  } catch {
+    sound = false;
+    controls();
+    notify("此浏览器暂时无法播放音乐");
+  }
+}
+
+renderAt(0);
+if (film) {
+  window.wrappedFilm = {
+    duration: order.duration,
+    seek: (t) => renderAt(t),
+    audio: () => offlineScore(D, order.duration),
+  };
+} else {
+  $("#audio").onclick = () => changeSound(!sound);
+  $("#start").onclick = async () => {
+    if (sound && running) {
+      go(1);
+      return;
+    }
+    if (!sound) await changeSound(true);
+    if (!running) setRunning(true);
+  };
+  $("#toggle").onclick = () => setRunning(!running);
+  $("#prev").onclick = () => go(current - 1);
+  $("#next").onclick = () => go(current + 1);
+  document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
+  document.querySelectorAll("[data-details]").forEach((b) => (b.onclick = details));
+  document.querySelectorAll("[data-poster]").forEach((b) => (b.onclick = poster));
+  sheet.addEventListener("close", () => {
+    if (dialogResume && !document.hidden) setRunning(true);
+    dialogResume = false;
+  });
+  // Data inspection holds both the image and score, even on short mobile screens.
+  $("#story").addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest(".graph button,.ranks button")) pauseForInspection();
+    },
+    true,
+  );
+  seek.addEventListener("pointerdown", () => {
+    dragging = true;
+    cancelAnimationFrame(frame);
+    syncMusic();
+  });
+  seek.addEventListener("input", () => {
+    renderAt(+seek.value);
+    if (!dragging) setRunning(running && position < order.duration);
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    setRunning(running && position < order.duration);
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  window.addEventListener("blur", release);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      tabResume = running;
+      setRunning(false);
+    } else if (tabResume && !sheet.open) {
+      tabResume = false;
+      setRunning(true);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (sheet.open || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.code === "Space" && !e.target.closest("button,a")) {
+      e.preventDefault();
+      if (!e.repeat) setRunning(!running);
+      return;
+    }
+    if (e.target === seek) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      go(current + (e.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+  let touch;
+  $("#story").addEventListener(
+    "touchstart",
+    (e) => {
+      touch = !e.target.closest(".memory-list") && e.touches.length === 1 ? e.touches[0] : null;
+    },
+    { passive: true },
+  );
+  $("#story").addEventListener(
+    "touchend",
+    (e) => {
+      if (!touch || sheet.open) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX,
+        dy = e.changedTouches[0].clientY - touch.clientY;
+      if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx > 0 ? -1 : 1));
+      touch = null;
+    },
+    { passive: true },
+  );
+  setRunning(!reduced && !document.hidden);
+  tabResume = !reduced && document.hidden;
+}

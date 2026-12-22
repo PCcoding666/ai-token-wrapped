@@ -312,6 +312,8 @@ def render(data):
     parts = {
         "/*__CSS__*/": (ASSETS / "wrapped.css").read_text(encoding="utf-8"),
         "/*__ART__*/": (ASSETS / "art.js").read_text(encoding="utf-8"),
+        "/*__SCORE__*/": (ASSETS / "score.js").read_text(encoding="utf-8"),
+        "/*__MOTION__*/": (ASSETS / "motion.js").read_text(encoding="utf-8"),
         "/*__JS__*/": (ASSETS / "wrapped.js").read_text(encoding="utf-8"),
         "__DATA__": encoded,
     }
